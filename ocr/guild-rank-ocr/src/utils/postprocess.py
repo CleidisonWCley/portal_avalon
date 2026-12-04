@@ -12,8 +12,6 @@ from src.config import (
     NOME_GUILDA,
     NOMES_VALIDOS,
     ORDENAR_POR_DANO,
-    STATUS_LINHA_CORRIGIDA,
-    STATUS_NOME_CORRIGIDO,
     STATUS_AUSENTE,
     STATUS_DANO_SUSPEITO,
     STATUS_DUPLICADO,
@@ -166,9 +164,10 @@ def tratar_dados_ocr(
 ) -> dict:
     """Normaliza, consolida e resume as linhas do OCR.
 
-    ``roster`` é o elenco DESTA raid (calculado por ``src/utils/elenco.py``);
-    sem ele vale a base ``NOMES_VALIDOS``. ``elenco`` é o bloco de auditoria
-    (permanecem/saíram/novos/retornantes) gravado junto no JSON.
+    ``roster`` é o elenco DESTA raid (``NOMES_VALIDOS`` do config, ordenado por
+    ``src/utils/elenco.py``); sem ele vale ``NOMES_VALIDOS``. ``elenco`` é o
+    bloco de auditoria (permanecem/saíram/novos/retornantes/ausentes) gravado
+    junto no JSON.
     """
     metadata = metadata or {}
     nomes_raid = list(NOMES_VALIDOS if roster is None else roster)

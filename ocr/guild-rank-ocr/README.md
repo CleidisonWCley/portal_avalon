@@ -5,12 +5,13 @@ Subprojeto responsável por extrair, revisar e consolidar o ranking de Raid da G
 O fluxo preserva o método simples do projeto:
 
 ```text
-substituir img1 até img5
+atualizar NOMES_VALIDOS (quem está na guilda)
+→ substituir img1 até img5 em assets/images/
 → informar número e data da raid
 → executar OCR
 → conferir CSV bruto e revisado
 → validar
-→ promover para o Portal
+→ promover para o Portal (tools/promover_raid.py)
 ```
 
 ## Documentação relacionada
@@ -39,18 +40,28 @@ Ao executar a Raid 134, somente o bloco `134` poderá ser carregado. Uma correç
 
 O CSV bruto é salvo **antes** das correções. O CSV revisado e o JSON oficial são gerados depois.
 
+Regras da correção de linha:
+
+- use para **dano ou frequência** errados; para **nome** errado, prefira `NOMES_VALIDOS` e `ALIASES_MEMBROS`;
+- o nome da imagem é tolerante: `("img1.jpeg", 3)` também vale para o print `Img1.jpg` (maiúsculas e extensão são ignoradas);
+- o nome informado precisa existir em `NOMES_VALIDOS`;
+- uma correção que não encontra nenhuma linha lida vira **erro** no relatório (antes passava em silêncio);
+- duas correções para a mesma linha (ex.: `img1.jpeg` e `Img1.jpg`) são recusadas.
+
 ## Padrão das imagens
 
 Use somente:
 
 ```text
-images/
+assets/images/
 ├── img1.jpeg
 ├── img2.jpeg
 ├── img3.jpeg
 ├── img4.jpeg
 └── img5.jpeg  # opcional, posições 29 e 30
 ```
+
+Os prints ficam fora do Git (`assets/images/*` é ignorado, só o `.gitkeep` é versionado); o que fica versionado é a fixture em `tests/fixtures/raid_N/`. Maiúsculas e minúsculas no nome não importam (`Img1.jpg` vale). Para usar outra pasta: `--images-dir`.
 
 Regras:
 
@@ -92,11 +103,15 @@ O Tesseract também precisa estar instalado. O programa procura:
 
 ## Executar uma nova raid
 
-Exemplo oficial da Raid 133:
+1. Em `src/config.py`, deixe `NOMES_VALIDOS` com exatamente quem está na guilda **nesta** raid (entrou: acrescente o nick; saiu: apague).
+2. Coloque os prints em `assets/images/`.
+3. Rode:
 
 ```bash
-python -m src.main --raid 133 --ended-at 2026-06-17 --source official
+python -m src.main --raid 145 --ended-at 2026-12-02 --source official
 ```
+
+Antes do OCR a lista é conferida (nome repetido, vírgula faltando, acima da capacidade da guilda).
 
 ### Proteção contra repetição
 
@@ -127,32 +142,41 @@ output/
 - **`raid_133.json`:** fonte validada usada na promoção;
 - **`raid_133_relatorio.json`:** resumo de imagens, correções, pendências e promoção.
 
-## Elenco dinâmico: permanecem, saíram, novos e retornantes
+## Elenco: `NOMES_VALIDOS` é a fonte da verdade
 
-O elenco de cada raid é calculado a partir do histórico, sem editar `NOMES_VALIDOS` (que é só a base de partida):
+Você escreve em `NOMES_VALIDOS` quem está na guilda na raid. O código **não adivinha** entradas nem saídas: ele conta a partir da lista, compara com a raid anterior (`output/json` e histórico publicado) e informa no terminal o que reconheceu:
 
 | Categoria | Regra |
 | --- | --- |
-| permanecem | estavam na raid anterior e aparecem no ranking |
-| saíram | estavam na raid anterior e não aparecem no ranking |
-| novos | aparecem no ranking e nunca estiveram em raid anterior |
-| retornantes | aparecem, não estavam na raid anterior, mas já estiveram antes (ex.: tang na Raid 136) |
+| permanecem | estavam na raid anterior e continuam em `NOMES_VALIDOS` |
+| saíram | estavam na raid anterior e **não** estão mais em `NOMES_VALIDOS` (`[SAIU]`) |
+| novos | estão em `NOMES_VALIDOS` e nunca apareceram em raid anterior (`[NOVO]`) |
+| retornantes | estão em `NOMES_VALIDOS`, não estavam na raid anterior, mas já estiveram antes (`[RETORNOU]`) |
+| ausentes | estão em `NOMES_VALIDOS` mas não aparecem no ranking: entram como 0/21 (`[AUSENTE]`) |
 
-**Atenção:** o ranking do jogo não lista quem não atacou, então "saiu" é sempre uma inferência. Se o membro só faltou, rode de novo com `--manter-ausente NOME` (ele entra como 0/21). Há três formas de dizer que alguém continua na guilda mesmo sem aparecer no ranking:
+Exemplo do terminal (Raid 145):
 
-- `--manter-ausente NOME` na linha de comando (vale só para aquela execução);
-- `ELENCO_MANUAL_POR_RAID[N]["manter_ausentes"]` em `src/config.py` (vale só para a raid N);
-- `MEMBROS_SEMPRE_NO_ELENCO` em `src/config.py` (rede de segurança permanente: sempre que o nome sumir do ranking entra como ausente 0/21).
-
-Quando o membro realmente sair, remova-o de `MEMBROS_SEMPRE_NO_ELENCO` ou confirme a saída em `ELENCO_MANUAL_POR_RAID[N]["saidas_confirmadas"]`, que tem precedência. As demais decisões fixas de uma raid (`renomear_novos`, `nao_e_novo`, `saidas_confirmadas`, `novos_confirmados`) também ficam em `ELENCO_MANUAL_POR_RAID`.
-
-```bash
-python -m src.main --raid 144 --ended-at 2026-11-18 --force
-python -m src.main --raid 144 --ended-at 2026-11-18 --force --manter-ausente Snowers
-python -m src.utils.elenco --raid 143      # audita uma raid já processada
+```text
+Elenco da Raid 145 (comparado com a Raid 144; fonte: NOMES_VALIDOS)
+  no elenco 30 | permanecem 26 | saíram 2 | novos 4 | retornantes 0 | ausentes no ranking 0
+  [SAIU]       MJ馬McQueen (última: Raid 144, 21/21)
+  [SAIU]       DuckDolnad (última: Raid 144, 21/21)
+  [NOVO]       Adotadoss (posição 6, 21/21, dano 7.380.068.074)
+  ...
 ```
 
-Confira sempre a grafia dos novos no recorte salvo em `output/revisao/raid_N/` (campo `grafiaConfirmada` fica `false` no JSON). Nomes em outro alfabeto (kana, hangul) o Tesseract não lê: a linha fica pendente e precisa de um modelo visual (`gerar_modelos_nomes`) ou de `renomear_novos`.
+A automação só informa; as travas que **bloqueiam** a promoção são:
+
+- nome no ranking que não está em `NOMES_VALIDOS` (membro novo esquecido ou nick lido errado): a linha fica pendente e o relatório mostra a leitura do OCR e o recorte em `output/revisao/raid_N/`;
+- membro **novo** reconhecido só por semelhança (ex.: `Adotados` digitado errado em vez de `Adotadoss`): confira a grafia no jogo e corrija a lista;
+- elenco acima da capacidade, repetido ou com nomes colados.
+
+Quem está em `NOMES_VALIDOS` e some do ranking entra como ausente (0/21) e o terminal avisa; se ele saiu, apague-o da lista. Nick com caracteres que o Tesseract não lê (kana, kanji, ideogramas) precisa de um alias em `ALIASES_MEMBROS` (ex.: `爱ZERO` é lido como `ZERO`) ou de um modelo visual (`gerar_modelos_nomes`).
+
+```bash
+python -m src.main --raid 145 --ended-at 2026-12-02 --force   # reprocessa, depois de editar a lista
+python -m src.utils.elenco --raid 143                          # audita uma raid já processada
+```
 
 ## Alinhamento das linhas e leitura dos campos
 
@@ -167,7 +191,7 @@ No perfil tablet/desktop, cada linha é localizada pela **pílula escura de dano
 Nomes em japonês e com kanji (`ヴァルディネイ`, `カミナリ`, `MJ馬McQueen`) são reconhecidos **visualmente**, comparando o recorte com modelos em `assets/nomes/`. O modelo só vale com correlação alta e margem sobre o segundo colocado; na dúvida, o fluxo normal (OCR de texto e revisão) continua. Para cadastrar ou atualizar um modelo, inclua o nome em `MODELOS_NOMES` (`src/config.py`) e rode:
 
 ```bash
-python -m src.gerar_modelos_nomes --imagem images/img2.jpeg --linha 2 --nome ヴァルディネイ
+python -m src.gerar_modelos_nomes --imagem assets/images/img2.jpeg --linha 2 --nome ヴァルディネイ
 python -m src.gerar_modelos_nomes --listar
 ```
 
@@ -175,7 +199,7 @@ Os modelos foram feitos para screenshots do mesmo aparelho/escala dos oficiais.
 
 ## Reconhecimento de nomes
 
-A lista oficial permanece em `NOMES_VALIDOS`.
+A lista oficial é `NOMES_VALIDOS` (elenco da raid): aliases e fuzzy só valem para quem está nela.
 
 Aliases de um ou dois caracteres, como `wa`, `cr`, `Zz` e `ee`, continuam úteis em correspondência exata, mas não participam do fuzzy matching. Isso evita que um ruído longo seja associado incorretamente a um nome curto.
 
@@ -187,34 +211,20 @@ O OCR tenta primeiro a variante em escala de cinza. A variante OTSU é usada som
 
 ## Promoção segura
 
-Partindo da raiz do Portal:
+Partindo da raiz do Portal, um único comando:
 
 ```bash
-python tools/promote_raid_history.py \
-  --new-current ocr/guild-rank-ocr/output/json/raid_133.json \
-  --history web/data/raids/raid_history.json \
-  --published-current web/data/raids/raid_atual.json \
-  --published-previous web/data/raids/raid_anterior.json \
-  --report ocr/guild-rank-ocr/output/json/raid_133_relatorio.json \
-  --legacy-current-number 132
+python tools/promover_raid.py --raid 145              # simula, mostra o resumo e pergunta
+python tools/promover_raid.py --raid 145 --simular    # só simula: nada é gravado
 ```
 
-`--legacy-current-number` foi necessário somente na transição da Raid 132, pois o JSON antigo ainda não possuía `raidNumber`. Nas próximas raids, não use esse argumento.
-
-A promoção é bloqueada quando:
-
-- o relatório não está validado;
-- existem registros pendentes;
-- `raidNumber` está ausente;
-- a nova raid não é superior à atual.
-
-A escrita dos JSONs publicados ocorre de forma atômica:
+Ele confere o relatório (validada, 0 pendências, ainda não promovida), simula em cópia temporária, valida, confirma que as bases anteriores usadas na média dos jogadores foram preservadas, pede confirmação, faz backup, promove, valida de novo e, se algo falhar depois de gravar, restaura o backup. Ao final:
 
 ```text
-raid_atual.json
-raid_anterior.json
-raid_history.json
+Raid promovida: 145 - Raid anterior: 144 - bases anteriores preservadas para a média: Raid 144, Raid 143, Raid 142
 ```
+
+O histórico publicado guarda as 4 raids mais recentes; ao entrar a nova, só a mais antiga sai da janela (o JSON dela continua em `output/json`, que **não deve ser apagado**: alimenta a comparação de elenco). A lógica de rotação continua em `tools/promote_raid_history.py`.
 
 ## Validação
 
@@ -228,6 +238,8 @@ python tools/validate_raid_history.py \
 python tools/run_tests.py --quick
 ```
 
+(`promover_raid.py` já valida o resultado; o comando abaixo serve para conferência manual.)
+
 Avisos sobre bases estimadas e frequências históricas baixas são esperados. Erros impedem o commit.
 
 ## Estrutura principal
@@ -235,9 +247,10 @@ Avisos sobre bases estimadas e frequências históricas baixas são esperados. E
 ```text
 src/
 ├── main.py                 # CLI, imagens, saídas e relatório
-├── config.py               # roster, limites, coordenadas e correções por raid
+├── config.py               # NOMES_VALIDOS (elenco), aliases, limites, coordenadas e correções por raid
 ├── ocr/extractor.py        # recortes, variantes e Tesseract
 └── utils/
+    ├── elenco.py           # compara NOMES_VALIDOS com o histórico (saiu/novo/retornou/ausente)
     ├── export.py           # CSV
     ├── name_matcher.py     # aliases e fuzzy protegido
     ├── postprocess.py      # normalização, resumo e validação

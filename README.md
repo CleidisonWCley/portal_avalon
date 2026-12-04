@@ -108,17 +108,10 @@ cd ocr/guild-rank-ocr
 python -m src.main --raid 134 --ended-at AAAA-MM-DD --source official
 cd ../..
 
-python tools/promote_raid_history.py \
-  --new-current ocr/guild-rank-ocr/output/json/raid_134.json \
-  --history web/data/raids/raid_history.json \
-  --published-current web/data/raids/raid_atual.json \
-  --published-previous web/data/raids/raid_anterior.json \
-  --report ocr/guild-rank-ocr/output/json/raid_134_relatorio.json
-
-python tools/validate_raid_history.py \
-  --history web/data/raids/raid_history.json \
-  --current web/data/raids/raid_atual.json
+python tools/promover_raid.py --raid 134
 ```
+
+`promover_raid.py` simula a promoção em cópia temporária, valida, confere que as bases anteriores (usadas na média dos jogadores) foram preservadas e só então grava, com backup e restauração automática. Ao final imprime `Raid promovida: XX - Raid anterior: YY - bases anteriores preservadas para a média: ...`. Use `--simular` para ensaiar sem gravar.
 
 O OCR preserva o resultado bruto, não herda correções de outra raid e bloqueia sobrescrita silenciosa. As regras completas estão em [`docs/REGRAS_E_DADOS.md`](docs/REGRAS_E_DADOS.md).
 

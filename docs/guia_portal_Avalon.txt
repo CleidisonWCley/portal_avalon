@@ -59,7 +59,7 @@ e não entrar no Git.
 
 PASTA DAS IMAGENS DO OCR
 
-ocr\guild-rank-ocr\images
+ocr\guild-rank-ocr\assets\images
 
 É aqui que você coloca os screenshots da nova Raid.
 
@@ -189,19 +189,36 @@ nova atualização.
 PARTE 4 — REVISANDO OS MEMBROS ANTES DO OCR
 =================================================================
 
+COMO O ELENCO FUNCIONA
+
+NOMES_VALIDOS (em ocr\guild-rank-ocr\src\config.py) é a lista de QUEM ESTÁ NA GUILDA
+NESTA RAID. É a única lista que você edita a cada raid.
+
+O código não adivinha entradas nem saídas. Ele conta a partir da lista, compara com
+a raid anterior e INFORMA no terminal o que reconheceu:
+
+[SAIU]      estava na raid anterior e não está mais na lista
+[NOVO]      está na lista e nunca apareceu em raid anterior
+[RETORNOU]  não estava na raid anterior, mas já esteve em raids mais antigas
+[AUSENTE]   está na lista, mas não aparece no ranking (entra como 0/21)
+
 Antes de cada nova Raid, verifique:
 
 - entrou algum membro novo?
 - alguém saiu?
 - alguém mudou de nick?
-- existe algum nome que o OCR costuma ler errado?
+- existe algum nick com caracteres que o OCR não lê (kanji, kana, ideogramas)?
+
+Ao final, a lista precisa ter exatamente os membros atuais da guilda (no máximo 30).
+Antes de rodar o OCR, o programa confere a lista e BLOQUEIA se houver nome repetido,
+espaço sobrando, vírgula faltando (dois nomes colados) ou mais de 30 nomes.
 
 
 ---------------------------------------------------------------
 CASO A — NENHUMA MUDANÇA DE MEMBRO
 ---------------------------------------------------------------
 
-Não altere o config.py.
+Não altere o config.py: NOMES_VALIDOS já reflete o elenco da raid anterior.
 
 Pode seguir diretamente para as imagens.
 
@@ -219,6 +236,7 @@ Localize:
 NOMES_VALIDOS = [
 
 Adicione o nick oficial exatamente como aparece no jogo.
+O terminal do OCR informará: [NOVO] nome (posição, frequência, dano).
 
 Exemplo:
 
@@ -238,13 +256,37 @@ ALIASES_MEMBROS = {
     "NovoMembro": ["Novo Membro", "Novo-Membro"],
 }
 
+NICK COM CARACTERES QUE O OCR NÃO LÊ
+
+O Tesseract não lê ideogramas. Exemplo real (Raid 145): o nick oficial é 爱ZERO, mas o
+OCR devolve apenas ZERO. Solução: nome oficial em NOMES_VALIDOS e a leitura do OCR
+como alias:
+
+NOMES_VALIDOS = [ ..., "爱ZERO" ]
+ALIASES_MEMBROS = {
+    "爱ZERO": ["ZERO", "Zero"],
+}
+
 IMPORTANTE:
 
-- o nome principal deve ser o nick oficial;
+- o nome principal deve ser o nick oficial, com a grafia exata do jogo;
 - aliases são apenas variações de leitura;
 - não invente danos antigos para o membro novo;
 - ele ficará sem base histórica até acumular raids válidas;
 - isso é esperado e correto.
+
+SE VOCÊ ESQUECER DE CADASTRAR O MEMBRO NOVO
+
+O OCR não cadastra ninguém sozinho. A linha dele fica pendente, o relatório sai como
+"revisao_pendente" e o terminal mostra "nome fora de NOMES_VALIDOS" com a leitura do
+OCR. Basta adicionar o nick e reprocessar com --force.
+
+SE VOCÊ DIGITAR O NICK DO NOVO COM ERRO
+
+Para membro novo não há histórico que confirme a grafia. Se o OCR só conseguir casar o
+nome "por semelhança" (ex.: lista com Adotados e jogo com Adotadoss), o programa
+BLOQUEIA e pede para conferir a grafia no jogo. Corrija a lista ou, se for só ruído
+do OCR, cadastre a leitura em ALIASES_MEMBROS.
 
 
 ---------------------------------------------------------------
@@ -258,6 +300,17 @@ ocr\guild-rank-ocr\src\config.py
 Remova o nome de:
 
 NOMES_VALIDOS
+
+O terminal do OCR informará: [SAIU] nome (última participação).
+
+SE VOCÊ ESQUECER DE REMOVER QUEM SAIU
+
+Se o ranking não trouxer o nome, o terminal mostra:
+
+[AUSENTE] nome (em NOMES_VALIDOS, fora do ranking: 0/21)
+
+e ele entra como 0/21. Se ele realmente saiu, remova-o da lista e reprocesse. Se a lista
+passar de 30 nomes, o programa bloqueia.
 
 Não apague manualmente danos antigos dos JSONs.
 
@@ -290,7 +343,9 @@ web\data\raids\raid_history.json
 web\data\raids\raid_manual_overrides.json
 
 5. Altere somente o campo de nome, mantendo danos e frequências intactos.
-6. Execute todos os testes.
+6. No terminal do OCR aparecerão [SAIU] nickantigo e [NOVO] nicknovo: isso é esperado,
+   pois o histórico é por nome. O passo 4 é o que preserva a continuidade.
+7. Execute todos os testes.
 
 ATENÇÃO:
 
@@ -326,7 +381,7 @@ PARTE 5 — PREPARANDO AS IMAGENS DA NOVA RAID
 
 Abra:
 
-ocr\guild-rank-ocr\images
+ocr\guild-rank-ocr\assets\images
 
 Remova ou substitua os screenshots da Raid anterior.
 
@@ -370,13 +425,34 @@ CHECKLIST DAS IMAGENS
 PARTE 6 — EXECUTANDO O OCR
 =================================================================
 
+Antes de executar, confirme:
+
+[ ] NOMES_VALIDOS está igual ao elenco atual da guilda (Parte 4)
+[ ] os prints img1 até img5 estão em ocr\guild-rank-ocr\assets\images
+    (maiúsculas e minúsculas no nome não importam: Img1.jpg vale)
+
 Na raiz do projeto, entre na pasta do OCR:
 
 cd ocr\guild-rank-ocr
 
 Execute:
 
-python -m src.main --raid 144 --ended-at 2026-11-18 --source official
+python -m src.main --raid 145 --ended-at 2026-12-02 --source official
+
+
+O QUE O TERMINAL MOSTRA
+
+Perto do fim aparece o bloco do elenco, com o que a automação reconheceu:
+
+Elenco da Raid 145 (comparado com a Raid 144; fonte: NOMES_VALIDOS)
+  no elenco 30 | permanecem 26 | saíram 2 | novos 4 | retornantes 0 | ausentes no ranking 0
+  [SAIU]       MJ馬McQueen (última: Raid 144, 21/21)
+  [SAIU]       DuckDolnad (última: Raid 144, 21/21)
+  [NOVO]       Adotadoss (posição 6, 21/21, dano 7.380.068.074)
+  ...
+
+Confira se SAIU e NOVO batem com o que você sabe da guilda. Se não baterem, o erro
+está na lista NOMES_VALIDOS: corrija e rode de novo com --force.
 
 
 Para uma Raid normal extraída dos screenshots oficiais, use sempre:
@@ -397,7 +473,9 @@ output\json\raid_134_relatorio.json
 SIGNIFICADO DOS ARQUIVOS
 
 raid_134_bruto.csv
-Resultado original do Tesseract. Serve para descobrir o que o OCR leu.
+Resultado original do Tesseract. Serve para descobrir o que o OCR leu. As colunas
+nome_lido e nome_metodo mostram o texto cru e como o nome foi resolvido
+(exato, alias, fuzzy ou correcao_manual).
 
 raid_134_revisado.csv
 Resultado depois das correções e normalizações.
@@ -420,6 +498,9 @@ Abra lado a lado:
 - raid_N_revisado.csv;
 - raid_N_relatorio.json.
 
+Confira também o bloco "ELENCO" do terminal (Parte 6): [SAIU], [NOVO], [RETORNOU] e
+[AUSENTE] precisam bater com a realidade da guilda.
+
 Confira membro por membro:
 
 [ ] nome
@@ -436,13 +517,28 @@ NO RELATÓRIO, PROCURE:
 "status": "validada"
 "registrosPendentes": 0
 "duplicadosDetectados": 0
+"erros": []
 
-Se houver pendências, não promova.
+Se houver pendências ou erros, não promova. A lista "erros" do relatório diz o que fazer
+(ex.: "nome fora de NOMES_VALIDOS", "só casou por semelhança", "Correção cadastrada ...
+não encontrou nenhuma linha").
 
 
 =================================================================
 PARTE 8 — CORRIGINDO LINHAS QUE O OCR ERROU
 =================================================================
+
+QUAL CORREÇÃO USAR PARA CADA TIPO DE ERRO
+
+- NOME errado ou nick não reconhecido
+  -> NOMES_VALIDOS (se for membro novo) e/ou alias em ALIASES_MEMBROS.
+  Não precisa de correção de linha.
+
+- DANO ou FREQUÊNCIA errados (dígito trocado, 15/21 lido como 16/21)
+  -> correção de linha em CORRECOES_LINHAS_POR_RAID (abaixo).
+
+- linha lida duas vezes ou deslocada
+  -> reprocesse com prints sem sobreposição; a correção de linha é o último recurso.
 
 Abra:
 
@@ -483,6 +579,18 @@ significa:
 Não significa posição geral número 4 da guilda.
 
 
+O nome da imagem NÃO precisa ser idêntico: ("img2.jpeg", 4) também vale para o print
+Img2.jpg (maiúsculas e extensão são ignoradas).
+
+O nome usado na correção precisa existir em NOMES_VALIDOS, senão o relatório acusa
+"nome fora de NOMES_VALIDOS".
+
+SE A CORREÇÃO NÃO ENCONTRAR A LINHA
+
+Se a imagem ou o número da linha não existirem no OCR, o relatório fica com erro:
+"Correção cadastrada para ('img9.jpeg', linha 1) não encontrou nenhuma linha lida".
+Antes isso passava em silêncio.
+
 REGRAS DAS CORREÇÕES
 
 - crie correções somente para linhas realmente erradas;
@@ -520,14 +628,31 @@ C:\Users\Claudio\Desktop\raid_hall
 PARTE 10 — PROMOVENDO A NOVA RAID
 =================================================================
 
-python tools\promote_raid_history.py `
-  --new-current ocr\guild-rank-ocr\output\json\raid_144.json `
-  --history web\data\raids\raid_history.json `
-  --published-current web\data\raids\raid_atual.json `
-  --published-previous web\data\raids\raid_anterior.json `
-  --report ocr\guild-rank-ocr\output\json\raid_144_relatorio.json
+python tools\promover_raid.py --raid 145 --simular
 
-O PowerShell usa o caractere de crase ` no final da linha para continuar o comando.
+O comando acima só ENSAIA: simula a promoção e valida, sem gravar nada.
+Quando estiver tudo certo, rode sem --simular (ele pede confirmação):
+
+python tools\promover_raid.py --raid 144
+
+Ao final ele imprime:
+
+Raid promovida: 144 - Raid anterior: 143 - bases anteriores preservadas para a média: ...
+
+Se qualquer etapa falhar depois de gravar, os arquivos são restaurados sozinhos.
+
+
+O QUE O COMANDO FAZ, NESTA ORDEM
+
+1. confere o relatório (validada, sem pendências, sem erros, ainda não promovida);
+2. SIMULA a promoção numa cópia temporária e valida o resultado;
+3. confere que as bases anteriores usadas na média dos jogadores foram preservadas;
+4. mostra o resumo e pede confirmação (--sim pula a pergunta);
+5. faz backup, promove de verdade e valida de novo;
+6. se algo falhar depois de gravar, restaura o backup automaticamente.
+
+O portal guarda as 4 raids mais recentes. Ao promover a nova, só a mais antiga sai da
+janela. Os JSONs de ocr\guild-rank-ocr\output\json NÃO devem ser apagados.
 
 
 O QUE A PROMOÇÃO FAZ
@@ -547,13 +672,17 @@ A PROMOÇÃO SERÁ BLOQUEADA SE:
 - relatório não estiver validado;
 - houver pendências;
 - número da Raid estiver ausente;
-- número for igual ou menor que a Raid atual.
+- número for igual ou menor que a Raid atual;
+- a Raid já estiver marcada como promovida;
+- a simulação ou a validação reprovarem o resultado;
+- uma base anterior (usada na média) sumir ou mudar.
 
 =================================================================
 PARTE 11 — VALIDANDO OS DADOS APÓS A PROMOÇÃO
 =================================================================
 
-Execute:
+O promover_raid.py já valida antes e depois de gravar. O comando abaixo é só uma
+conferência manual extra:
 
 python tools\validate_raid_history.py `
   --history web\data\raids\raid_history.json `
@@ -622,7 +751,7 @@ python tools\run_tests.py --browser
 
 NÃO EXECUTE AUTOMATICAMENTE
 
-promote_raid_history.py
+promover_raid.py
 seed_raid_history_from_xlsx.py
 
 Esses dois alteram ou geram dados.
@@ -845,13 +974,46 @@ python -m http.server 8000 --directory web
 Não use file://.
 
 
-ERRO: OCR não reconhece um nome
+ERRO: [BLOQUEADO] NOMES_VALIDOS (src/config.py) tem problemas
 
-1. confira se o nome está em NOMES_VALIDOS;
-2. adicione alias quando fizer sentido;
-3. corrija a linha dentro do bloco da Raid;
+A lista escrita à mão tem nome repetido, espaço sobrando, vírgula faltando (nomes
+colados) ou mais de 30 nomes. A mensagem diz qual. Corrija e execute de novo.
+
+
+ERRO: nome fora de NOMES_VALIDOS
+
+O ranking trouxe um nick que não está na lista.
+
+1. se é membro novo: adicione o nick (grafia exata do jogo) em NOMES_VALIDOS;
+2. se o nick tem ideograma/kana: adicione também o alias em ALIASES_MEMBROS;
+3. se foi só leitura ruim: confira o recorte em output\revisao\raid_N\ e, se
+   fizer sentido, cadastre um alias;
 4. reexecute com --force;
 5. confira novamente bruto, revisado e relatório.
+
+
+ERRO: ... é membro novo e só casou por semelhança
+
+A grafia do nick novo na lista não bate exatamente com o que o OCR leu. Confira o nick
+no jogo: se NOMES_VALIDOS estiver com erro de digitação, corrija; se for só ruído do
+OCR, cadastre a leitura em ALIASES_MEMBROS.
+
+
+AVISO: [AUSENTE] nome
+
+O nome está em NOMES_VALIDOS mas não aparece no ranking. Ele entra como 0/21. Se ele
+saiu da guilda, remova-o da lista e reprocesse.
+
+
+ERRO: Correção cadastrada para (...) não encontrou nenhuma linha lida
+
+Confira o nome da imagem e o número da linha dentro dela (Parte 8).
+
+
+ERRO: promoção restaurada ("Os arquivos publicados e o relatório foram restaurados")
+
+O promover_raid.py detectou uma falha depois de gravar e desfez tudo. Nada ficou pela
+metade. Leia a mensagem [ERRO], corrija e rode de novo (use --simular para ensaiar).
 
 
 =================================================================
@@ -863,27 +1025,28 @@ ANTES
 [ ] Git limpo
 [ ] git pull origin main
 [ ] ambiente virtual ativo
-[ ] membros revisados
-[ ] imagens img1 até img4/img5 corretas
+[ ] NOMES_VALIDOS = elenco atual da guilda (entrou: adicionar; saiu: remover)
+[ ] alias cadastrado para nick com ideograma/kana
+[ ] imagens img1 até img4/img5 corretas em assets\images
 
 
 OCR
 
 [ ] executar python -m src.main
+[ ] conferir o bloco ELENCO do terminal: [SAIU] / [NOVO] / [RETORNOU] / [AUSENTE]
 [ ] conferir CSV bruto
 [ ] conferir CSV revisado
 [ ] conferir relatório
-[ ] corrigir linhas necessárias
+[ ] corrigir linhas necessárias (dano/frequência em CORRECOES_LINHAS_POR_RAID; nome em NOMES_VALIDOS/alias)
 [ ] reprocessar com --force, se necessário
 [ ] status validada
-[ ] pendências zero
+[ ] pendências zero e lista "erros" vazia
 
 
 PROMOÇÃO
 
 [ ] voltar à raiz
-[ ] executar promote_raid_history.py
-[ ] executar validate_raid_history.py
+[ ] executar promover_raid.py --simular e depois sem --simular (já valida)
 [ ] erros zero
 
 

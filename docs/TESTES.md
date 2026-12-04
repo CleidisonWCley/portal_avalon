@@ -167,6 +167,27 @@ O arquivo é dividido por responsabilidade:
 - 7 pílulas por print, passo ≈115 px e scroll diferente em cada print;
 - OCR real sobre `ocr/guild-rank-ocr/tests/fixtures/raid_143/` comparado ao `gabarito.json` (27 membros, 28 linhas, dano total). Essa etapa é ignorada com aviso se o Tesseract não estiver instalado.
 
+#### OCR: elenco por `NOMES_VALIDOS` e gabaritos das Raids 144 e 145
+
+- validação da lista escrita à mão: nome repetido, espaço sobrando, nomes colados por vírgula faltando e elenco acima da capacidade;
+- auditoria do histórico real (retornante na Raid 136; saídas e novo na Raid 143);
+- OCR real sobre `tests/fixtures/raid_144/` e `tests/fixtures/raid_145/` (celular, 6 linhas por print) comparado ao `gabarito.json`; o elenco de cada fixture vem do próprio gabarito, porque `NOMES_VALIDOS` reflete sempre a raid atual;
+- saídas, novos e ausentes reconhecidos a partir de `NOMES_VALIDOS` e informados nos avisos do terminal;
+- travas: novo esquecido na lista, erro de digitação em membro novo (`Adotados`) e nome com ideograma (`爱ZERO` via alias `ZERO`);
+- etapas de OCR real são ignoradas com aviso se o Tesseract não estiver instalado.
+
+#### OCR: correções manuais
+
+- chave tolerante (`img1.jpeg` x `Img1.jpg`), correção órfã reportada e correções duplicadas recusadas;
+- linha corrigida deixa de contar como leitura por semelhança.
+
+#### Comando `promover_raid.py`
+
+- simulação sem gravar nada, promoção em cenário temporário e feedback `Raid promovida: XX - Raid anterior: YY - bases anteriores preservadas para a média`;
+- bloqueios: relatório não validado, raid já promovida;
+- restauração automática do portal e do relatório quando a validação final falha;
+- preservação das bases usadas na média: só a mais antiga sai da janela; base sumida ou alterada bloqueia.
+
 #### Remoção da página Raid
 
 - ausência de `web/pages/raid.html`, `raid.js` e `raid-evolution.js`;

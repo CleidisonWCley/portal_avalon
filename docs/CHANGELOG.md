@@ -2,6 +2,16 @@
 
 O histórico detalhado permanece no Git. Este arquivo registra apenas as mudanças relevantes para compreensão e manutenção do estado atual.
 
+## OCR — Elenco por `NOMES_VALIDOS`, comando único de promoção e limpeza (Raid 145)
+
+- **`NOMES_VALIDOS` volta a ser a única fonte da verdade do elenco:** o líder escreve quem está na guilda na raid; o código compara com a raid anterior e informa no terminal `[SAIU]`, `[NOVO]`, `[RETORNOU]` e `[AUSENTE]`. A identificação automática de membro novo/saída foi removida (consenso de leituras, `--manter-ausente`, `ELENCO_MANUAL_POR_RAID`, `MEMBROS_SEMPRE_NO_ELENCO`, sugestão de troca de nick);
+- travas novas: lista conferida antes do OCR (repetido, vírgula faltando, acima da capacidade); nome do ranking fora da lista vira pendência explicada; membro novo reconhecido só por semelhança (erro de digitação na lista) bloqueia; as linhas guardam `nome_lido` e `nome_metodo` para auditoria;
+- `tools/promover_raid.py`: comando único e seguro (simula em cópia temporária, valida, confere a preservação das bases da média, pede confirmação, faz backup e restaura se falhar) com feedback `Raid promovida: XX - Raid anterior: YY - bases anteriores preservadas para a média`;
+- imagens do OCR passam a ficar em `ocr/guild-rank-ocr/assets/images/` (continuam fora do Git);
+- Raid 145 processada (30 membros; saíram MJ馬McQueen e DuckDolnad; entraram Adotadoss, Dark123, icaro e 爱ZERO, com alias `ZERO` para o ideograma); fixture e gabarito adicionados à suíte, com testes do elenco e do `promover_raid.py`;
+- correções manuais de linha: chave tolerante a maiúsculas e extensão (`img1.jpeg` casa com `Img1.jpg`), correção que não encontra linha vira erro do relatório e correções duplicadas são recusadas;
+- limpeza: removidas constantes e funções sem uso (`REGRAS_PARTICIPACAO`, `REGIOES_BASE`, `INCREMENTO_Y`, `ocr_recorte`, `recortes_da_linha_tablet`, `corrigir_nome_em_camadas`, entre outras) e os CSVs/recortes de revisão das raids já promovidas; os JSONs das raids (`output/json`) foram preservados.
+
 ## OCR — Elenco dinâmico e perfil de celular ancorado (Raid 144)
 
 - o elenco de cada raid passa a ser calculado comparando o ranking com o histórico (`output/json` e histórico publicado): **permanecem**, **saíram**, **novos** e **retornantes**; entradas e saídas deixam de exigir edição manual de `NOMES_VALIDOS`;

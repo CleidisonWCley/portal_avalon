@@ -1,26 +1,23 @@
-"""Elenco dinâmico da guilda: quem permanece, saiu, é novo ou retornou.
+"""Elenco da guilda: quem permanece, saiu, é novo ou retornou.
 
-Até a V7.9.0 o elenco era uma lista escrita à mão em ``NOMES_VALIDOS``. Cada
-entrada ou saída exigia editar o código, e foi aí que os dois últimos membros
-novos deram problema em sequência (vírgula faltando que colou dois nomes,
-grafia ``DuckDonald`` x ``DuckDolnad``, membro novo lido como outro membro).
+``NOMES_VALIDOS`` (``src/config.py``) é a ÚNICA fonte da verdade do elenco: o
+líder escreve ali, antes de rodar o OCR, os nicks de quem está na guilda nesta
+raid. O código não adivinha entradas nem saídas; ele CONTA a partir da lista e
+conta de volta ao desenvolvedor, no terminal, o que reconheceu ao compará-la
+com o histórico (``output/json/raid_*.json`` e o histórico publicado):
 
-Agora o elenco de cada raid é CALCULADO comparando o ranking lido com o
-histórico das raids anteriores (``output/json/raid_*.json`` e o histórico
-publicado do portal):
+    permanecem   estavam na raid anterior e continuam em NOMES_VALIDOS
+    saíram       estavam na raid anterior e NÃO estão mais em NOMES_VALIDOS
+    novos        estão em NOMES_VALIDOS e nunca apareceram em raid anterior
+    retornantes  estão em NOMES_VALIDOS, não estavam na raid anterior, mas já
+                 estiveram em alguma raid mais antiga
+    ausentes     estão em NOMES_VALIDOS mas não aparecem no ranking: entram
+                 como 0/21 (o ranking do jogo não lista quem não atacou)
 
-    permanecem   estavam na raid anterior e aparecem no ranking atual
-    saíram       estavam na raid anterior e NÃO aparecem no ranking atual
-    novos        aparecem no ranking e nunca estiveram em nenhuma raid anterior
-    retornantes  aparecem no ranking, não estavam na raid anterior, mas já
-                 estiveram em alguma raid mais antiga (ex.: tang, Raids 135-136)
-
-Limite importante, e por isso nada aqui é decidido em silêncio: o ranking do
-jogo não lista quem não atacou. Um membro que apenas faltou na raid é
-indistinguível, no screenshot, de quem saiu da guilda (o histórico tem vários
-casos: Snowers na Raid 141, PeSH, Carlinhozz...). Por isso toda saída é
-classificada como *inferida*, vem com a evidência (última raid, ausências
-anteriores) e pode ser revertida com ``--manter-ausente NOME``.
+Regras de segurança (bloqueiam a promoção):
+    - nome no ranking que não consta em NOMES_VALIDOS (membro novo esquecido,
+      ou nick lido errado): a linha fica pendente, com a leitura do OCR;
+    - elenco acima da capacidade da guilda ou com nomes duplicados/colados.
 
 Uso isolado (sem OCR), para auditar qualquer raid já processada:
 
@@ -42,23 +39,16 @@ from src.config import (
     CAPACIDADE_GUILDA,
     DIR_DADOS_WEB_RAIDS,
     DIR_JSON_RAIDS,
-    ELENCO_MANUAL_POR_RAID,
-    LIMITE_TROCA_NICK,
-    MEMBROS_SEMPRE_NO_ELENCO,
+    FREQUENCIA_PADRAO_AUSENTE,
     NOMES_VALIDOS,
     STATUS_DANO_SUSPEITO,
     STATUS_FREQUENCIA_SUSPEITA,
-    STATUS_NOVO_MEMBRO,
     STATUS_REVISAR,
-    TAMANHO_NOME_MAX,
-    TAMANHO_NOME_MIN,
-    VOTOS_MINIMOS_NOME_NOVO,
 )
-from src.utils.name_matcher import corrigir_nome_em_camadas
-from src.utils.postprocess import juntar_status, parse_int
+from src.utils.name_matcher import corrigir_nome_detalhado
+from src.utils.postprocess import parse_int
 
-# Quantas raids de "ausências anteriores" o relatório mostra por membro.
-ESQUEMA_ELENCO = 1
+ESQUEMA_ELENCO = 2
 
 
 # ============================================================
@@ -160,6 +150,43 @@ def carregar_historico(
 
 
 # ============================================================
+# VALIDAÇÃO DA LISTA ESCRITA À MÃO (NOMES_VALIDOS)
+# ============================================================
+
+def validar_elenco(nomes: list[str] | tuple[str, ...]) -> list[str]:
+    """Erros da lista de nomes escrita à mão, antes de qualquer OCR.
+
+    Pega os descuidos típicos de editar a lista: nome repetido, espaço sobrando,
+    vírgula faltando (dois nicks colados em um só) e elenco maior que a guilda.
+    """
+    erros: list[str] = []
+    nomes = list(nomes)
+    if not nomes:
+        return ["NOMES_VALIDOS está vazio."]
+
+    vistos: dict[str, str] = {}
+    for nome in nomes:
+        if not isinstance(nome, str) or not nome.strip():
+            erros.append(f"NOMES_VALIDOS tem uma entrada vazia ou inválida: {nome!r}.")
+            continue
+        if nome != nome.strip():
+            erros.append(f"NOMES_VALIDOS: '{nome}' tem espaço sobrando no começo ou no fim.")
+        chave = nome.strip().casefold()
+        if chave in vistos:
+            erros.append(f"NOMES_VALIDOS: '{nome}' repetido (já existe '{vistos[chave]}').")
+        vistos.setdefault(chave, nome)
+
+    conjunto = set(nomes)
+    for a in nomes:
+        for b in nomes:
+            if a != b and (a + b) in conjunto:
+                erros.append(f"NOMES_VALIDOS: '{a + b}' parece '{a}' + '{b}' colados (vírgula faltando?).")
+    if len(vistos) > CAPACIDADE_GUILDA:
+        erros.append(f"NOMES_VALIDOS tem {len(vistos)} nomes e a guilda comporta {CAPACIDADE_GUILDA}.")
+    return list(dict.fromkeys(erros))
+
+
+# ============================================================
 # CONTEXTO (entrada para o OCR e para a análise)
 # ============================================================
 
@@ -167,53 +194,35 @@ def carregar_historico(
 class ContextoElenco:
     raid: int
     raid_anterior: int | None
-    roster_anterior: list[str]
+    roster_atual: list[str]              # NOMES_VALIDOS: quem está na guilda nesta raid
+    roster_anterior: list[str]           # quem estava na raid anterior (histórico)
     nomes_historicos: list[str]          # já estiveram em alguma raid, mas não na anterior
     historico: dict[int, dict[str, dict]]
     fontes: dict[int, str]
-    fonte_elenco: str                    # "historico" ou "config_base"
-    manter_ausentes: list[str] = field(default_factory=list)
-    renomear_novos: dict[str, str] = field(default_factory=dict)
-    nao_e_novo: dict[str, str] = field(default_factory=dict)
-    saidas_confirmadas: list[str] = field(default_factory=list)
-    novos_confirmados: list[str] = field(default_factory=list)
+    fonte_elenco: str                    # "historico" ou "config_base" (sem histórico)
     avisos: list[str] = field(default_factory=list)
 
     def resolver_nome(self, texto: str) -> dict:
-        """Resolve um nome lido em camadas, da mais para a menos segura.
+        """Resolve um nome lido contra o elenco declarado em NOMES_VALIDOS.
 
-        1. elenco da raid anterior: aliases e fuzzy protegido;
-        2. membros que já passaram pela guilda: SOMENTE o nome oficial exato
-           (reconhece retornantes sem deixar ruído curto "ressuscitar" ex-membros).
+        Aliases e fuzzy protegido valem só para membros do elenco: o alias de
+        quem saiu da lista não pode \"roubar\" a leitura de outra linha.
         """
-        camadas: list[tuple] = [(self.roster_anterior, True)]
-        if self.nomes_historicos:
-            camadas.append((self.roster_anterior + self.nomes_historicos, False, False))
-        return corrigir_nome_em_camadas(texto, camadas)
+        return corrigir_nome_detalhado(texto, self.roster_atual)
 
 
 def construir_contexto(
     raid_numero: int,
-    manter_ausentes: list[str] | tuple[str, ...] = (),
+    nomes_validos: list[str] | None = None,
     dir_json: Path = DIR_JSON_RAIDS,
     dir_web: Path = DIR_DADOS_WEB_RAIDS,
-    sempre_no_elenco: list[str] | None = None,
-    manual: dict | None = None,
 ) -> ContextoElenco:
-    """Monta o contexto de elenco de uma raid.
+    """Monta o contexto de uma raid: elenco declarado + histórico para comparar.
 
-    Membros mantidos como ausentes = ``MEMBROS_SEMPRE_NO_ELENCO`` (config) +
-    ``manter_ausentes`` da raid + ``--manter-ausente``. Uma saída confirmada
-    para a raid tem precedência sobre a lista global (mas não sobre as
-    escolhas explícitas da própria raid, que viram erro se contradizerem).
-    ``sempre_no_elenco`` e ``manual`` existem para testes; por padrão vêm do config.
+    ``nomes_validos`` existe para testes e auditorias; por padrão vem do config.
     """
     raids, fontes, avisos = carregar_historico(raid_numero, dir_json, dir_web)
-    if manual is None:
-        manual = ELENCO_MANUAL_POR_RAID.get(int(raid_numero), {})
-    globais = list(MEMBROS_SEMPRE_NO_ELENCO if sempre_no_elenco is None else sempre_no_elenco)
-    globais = [n for n in globais if n not in manual.get("saidas_confirmadas", [])]
-    manter = list(dict.fromkeys([*globais, *manual.get("manter_ausentes", []), *manter_ausentes]))
+    roster_atual = list(dict.fromkeys(NOMES_VALIDOS if nomes_validos is None else nomes_validos))
 
     if raids:
         raid_anterior = max(raids)
@@ -228,27 +237,22 @@ def construir_contexto(
         fonte = "historico"
     else:
         raid_anterior = None
-        roster_anterior = list(NOMES_VALIDOS)
-        historicos = []
+        roster_anterior, historicos = [], []
         fonte = "config_base"
         avisos.append(
-            "Nenhuma raid anterior encontrada: usando o elenco base de NOMES_VALIDOS. "
-            "Saídas/entradas não podem ser inferidas nesta execução."
+            "Nenhuma raid anterior encontrada: não há como comparar o elenco. "
+            "Saídas, novos e retornantes não podem ser reconhecidos nesta execução."
         )
 
     return ContextoElenco(
         raid=int(raid_numero),
         raid_anterior=raid_anterior,
+        roster_atual=roster_atual,
         roster_anterior=roster_anterior,
         nomes_historicos=historicos,
         historico=raids,
         fontes=fontes,
         fonte_elenco=fonte,
-        manter_ausentes=manter,
-        renomear_novos={k.casefold(): v for k, v in manual.get("renomear_novos", {}).items()},
-        nao_e_novo={k.casefold(): v for k, v in manual.get("nao_e_novo", {}).items()},
-        saidas_confirmadas=list(manual.get("saidas_confirmadas", [])),
-        novos_confirmados=list(manual.get("novos_confirmados", [])),
         avisos=avisos,
     )
 
@@ -263,14 +267,6 @@ def _ultima_participacao(ctx: ContextoElenco, nome: str) -> dict | None:
         if entrada and entrada["dano"] > 0:
             return {"raid": numero, "dano": entrada["dano"], "frequencia": entrada["frequencia"]}
     return None
-
-
-def _ausencias_anteriores(ctx: ContextoElenco, nome: str) -> list[int]:
-    """Raids em que o membro constava no elenco mas sem dano (0/21)."""
-    return sorted(
-        numero for numero, membros in ctx.historico.items()
-        if nome in membros and membros[nome]["dano"] <= 0
-    )
 
 
 def _ausencias_consecutivas(ctx: ContextoElenco, nome: str) -> int:
@@ -291,53 +287,36 @@ def _ultima_raid_no_elenco(ctx: ContextoElenco, nome: str) -> int | None:
 
 
 def _formatar_dano(valor: int) -> str:
-    return f"{valor / 1e9:.2f} bi"
+    return f"{valor:,}".replace(",", ".")
 
 
 # ============================================================
 # CLASSIFICAÇÃO (compartilhada entre o OCR e a auditoria isolada)
 # ============================================================
 
-def classificar_elenco(
-    ctx: ContextoElenco,
-    encontrados: dict[str, dict],
-    mantidos_ausentes: list[str] | None = None,
-) -> dict:
-    """Compara quem apareceu no ranking com o histórico e monta o bloco ``elenco``.
+def classificar_elenco(ctx: ContextoElenco, encontrados: dict[str, dict]) -> dict:
+    """Compara NOMES_VALIDOS com o histórico e com o ranking e monta o bloco ``elenco``.
 
-    ``encontrados`` é ``{nome: {"dano", "frequencia", "imagem", "linha", ...}}``
-    (somente quem aparece no ranking). ``mantidos_ausentes`` são membros que o
-    ranking não lista mas que continuam na guilda (decisão manual).
+    ``encontrados`` é ``{nome: {"dano", "frequencia", "imagem", "linha"}}`` e
+    contém somente quem aparece no ranking (e já foi resolvido contra o elenco).
+    Nada aqui altera o elenco: tudo vira informação e aviso para o desenvolvedor.
     """
-    mantidos = [n for n in (mantidos_ausentes if mantidos_ausentes is not None else ctx.manter_ausentes)]
-    anterior = ctx.roster_anterior
-    anterior_set = set(anterior)
+    atual = list(ctx.roster_atual)
+    atual_set = set(atual)
+    tem_base = ctx.fonte_elenco == "historico"
+    anterior_set = set(ctx.roster_anterior) if tem_base else set(atual)
     historicos = set(ctx.nomes_historicos)
     avisos: list[str] = []
     erros: list[str] = []
 
-    for nome in mantidos:
-        if nome not in anterior_set and nome not in historicos:
-            erros.append(
-                f"Membro mantido como ausente '{nome}': nome desconhecido (não consta em nenhuma raid anterior). "
-                "Confira a grafia exata."
-            )
-    mantidos = [n for n in mantidos if n not in encontrados and (n in anterior_set or n in historicos)]
-    for nome in ctx.saidas_confirmadas:
-        if nome in encontrados or nome in mantidos:
-            erros.append(f"Saída confirmada de '{nome}', mas ele aparece no ranking ou foi mantido como ausente.")
-        elif nome not in anterior_set:
-            erros.append(f"Saída confirmada de '{nome}': não estava na raid anterior (confira a grafia).")
-    for nome in ctx.novos_confirmados:
-        if nome not in encontrados:
-            erros.append(f"Novo membro confirmado '{nome}' não foi encontrado no ranking (confira a grafia).")
-        elif nome in anterior_set or nome in historicos:
-            erros.append(f"Novo membro confirmado '{nome}' já consta no histórico: não é novo.")
-
     ordenados = sorted(encontrados, key=lambda n: (-int(encontrados[n].get("dano") or 0), n))
     posicao = {nome: indice for indice, nome in enumerate(ordenados, start=1)}
+    ausentes = [n for n in atual if n not in encontrados]
+    ordem_atual = ordenados + ausentes
 
-    def info_encontrado(nome: str) -> dict:
+    def info(nome: str) -> dict:
+        if nome not in encontrados:
+            return {"nome": nome, "posicao": None, "frequencia": FREQUENCIA_PADRAO_AUSENTE, "dano": 0}
         dados = encontrados[nome]
         saida = {
             "nome": nome,
@@ -350,108 +329,61 @@ def classificar_elenco(
             saida["linha"] = dados.get("linha")
         return saida
 
-    permanecem = [info_encontrado(n) for n in ordenados if n in anterior_set]
+    permanecem = [info(n) for n in ordem_atual if n in anterior_set]
 
     retornantes = []
-    for nome in ordenados:
+    for nome in ordem_atual:
         if nome in anterior_set or nome not in historicos:
             continue
-        item = info_encontrado(nome)
+        item = info(nome)
         ultima = _ultima_raid_no_elenco(ctx, nome)
         item["ultimaRaidNoElenco"] = ultima
         if ultima is not None and ctx.raid_anterior is not None:
             item["raidsForaDoElenco"] = ctx.raid_anterior - ultima
         retornantes.append(item)
 
-    novos = []
-    for nome in ordenados:
-        if nome in anterior_set or nome in historicos:
-            continue
-        item = info_encontrado(nome)
-        for chave in ("leituraOcr", "votos", "leituras", "origem", "recorte"):
-            if encontrados[nome].get(chave) is not None:
-                item[chave] = encontrados[nome][chave]
-        item["grafiaConfirmada"] = nome in ctx.novos_confirmados
-        novos.append(item)
+    novos = [info(n) for n in ordem_atual if n not in anterior_set and n not in historicos]
 
     saidos = []
-    for nome in anterior:
-        if nome in encontrados or nome in mantidos:
-            continue
-        ultima = _ultima_participacao(ctx, nome)
-        ausencias = _ausencias_anteriores(ctx, nome)
-        consecutivas = _ausencias_consecutivas(ctx, nome)
-        item = {
-            "nome": nome,
-            "ultimaRaidComDano": ultima["raid"] if ultima else None,
-            "ultimoDano": ultima["dano"] if ultima else 0,
-            "ultimaFrequencia": ultima["frequencia"] if ultima else None,
-            "ausenciasConsecutivas": consecutivas,
-            "ausenciasAnteriores": ausencias,
-            "decisao": "saiu",
-            "inferido": nome not in ctx.saidas_confirmadas,
-        }
-        pode_so_ter_faltado = [n for n in ausencias if n < (ctx.raid_anterior or 0)]
-        if pode_so_ter_faltado and item["inferido"]:
-            item["observacao"] = (
-                f"já ficou ausente antes (Raid {', '.join(map(str, pode_so_ter_faltado))}) e voltou: "
-                "pode ter apenas faltado."
-            )
-        saidos.append(item)
+    if tem_base:
+        for nome in ctx.roster_anterior:
+            if nome in atual_set:
+                continue
+            ultima = _ultima_participacao(ctx, nome)
+            saidos.append({
+                "nome": nome,
+                "ultimaRaidComDano": ultima["raid"] if ultima else None,
+                "ultimoDano": ultima["dano"] if ultima else 0,
+                "ultimaFrequencia": ultima["frequencia"] if ultima else None,
+            })
 
-    sugestoes = []
-    for saiu in saidos:
-        base = saiu["ultimoDano"]
-        if base <= 0:
-            continue
-        for novo in novos:
-            if not saiu["inferido"] and novo["grafiaConfirmada"]:
-                continue          # os dois foram confirmados: não é troca de nick
-            variacao = (novo["dano"] - base) / base
-            if abs(variacao) <= LIMITE_TROCA_NICK:
-                sugestoes.append({
-                    "tipo": "possivel_troca_de_nick",
-                    "saiu": saiu["nome"],
-                    "novo": novo["nome"],
-                    "motivo": (
-                        f"{saiu['nome']} fez {_formatar_dano(base)} na Raid {saiu['ultimaRaidComDano']} e "
-                        f"{novo['nome']} fez {_formatar_dano(novo['dano'])} agora ({variacao:+.0%}). "
-                        "Hipótese a confirmar no jogo; não é aplicada automaticamente."
-                    ),
-                })
-
+    # --- feedback para o desenvolvedor: o que a automação reconheceu ---
     for item in saidos:
-        if not item["inferido"]:
-            avisos.append(f"SAIU (confirmado): {item['nome']} estava na Raid {ctx.raid_anterior}.")
-            continue
-        evidencia = f"estava na Raid {ctx.raid_anterior} e não aparece no ranking da Raid {ctx.raid}"
-        extra = f" ({item['observacao']})" if item.get("observacao") else ""
+        detalhe = f" (última participação: {item['ultimaFrequencia']}, Raid {item['ultimaRaidComDano']})" if item["ultimaRaidComDano"] else ""
         avisos.append(
-            f"SAIU (inferido): {item['nome']} {evidencia}{extra} "
-            f"Se só faltou, use --manter-ausente {item['nome']} (ou MEMBROS_SEMPRE_NO_ELENCO no config)."
+            f"SAIU: {item['nome']} estava na Raid {ctx.raid_anterior} e não está mais em NOMES_VALIDOS{detalhe}."
         )
-    for nome in mantidos:
-        consecutivas = _ausencias_consecutivas(ctx, nome)
-        extra = f" Ausente há {consecutivas} raids seguidas: confira se ainda está na guilda." if consecutivas >= 3 else ""
-        avisos.append(f"MANTIDO COMO AUSENTE: {nome} (0/21, mantido por configuração).{extra}")
     for item in novos:
-        if item["grafiaConfirmada"]:
-            avisos.append(f"NOVO (grafia confirmada): {item['nome']} (posição {item['posicao']}, {item.get('frequencia')}).")
-            continue
-        avisos.append(
-            f"NOVO: {item['nome']} (posição {item['posicao']}, {item.get('frequencia')}). "
-            "Confira a grafia no recorte salvo em output/revisao."
+        onde = (
+            f"posição {item['posicao']}, {item['frequencia']}, dano {_formatar_dano(item['dano'])}"
+            if item["posicao"] else "não apareceu no ranking: entra como 0/21"
         )
+        avisos.append(f"NOVO: {item['nome']} está em NOMES_VALIDOS e nunca apareceu em raid anterior ({onde}).")
     for item in retornantes:
-        avisos.append(f"RETORNANTE: {item['nome']} (última vez no elenco: Raid {item.get('ultimaRaidNoElenco')}).")
-    for sugestao in sugestoes:
-        avisos.append("DICA: " + sugestao["motivo"])
-    if len(novos) > 3:
-        avisos.append(f"{len(novos)} membros novos de uma vez: confira se não há leitura errada de nomes.")
+        avisos.append(
+            f"RETORNANTE: {item['nome']} não estava na Raid {ctx.raid_anterior}, mas já esteve no elenco "
+            f"(última vez: Raid {item.get('ultimaRaidNoElenco')})."
+        )
+    for nome in ausentes:
+        consecutivas = _ausencias_consecutivas(ctx, nome)
+        extra = f" Já são {consecutivas} raids seguidas sem atacar." if consecutivas >= 3 else ""
+        avisos.append(
+            f"AUSENTE: {nome} está em NOMES_VALIDOS mas não aparece no ranking: entra como 0/21. "
+            f"Se ele saiu da guilda, remova-o de NOMES_VALIDOS.{extra}"
+        )
 
-    elenco_atual = list(ordenados) + [n for n in mantidos if n not in encontrados]
-    if len(elenco_atual) > CAPACIDADE_GUILDA:
-        erros.append(f"Elenco com {len(elenco_atual)} membros excede a capacidade da guilda ({CAPACIDADE_GUILDA}).")
+    if len(atual) > CAPACIDADE_GUILDA:
+        erros.append(f"Elenco com {len(atual)} membros excede a capacidade da guilda ({CAPACIDADE_GUILDA}).")
     if not encontrados:
         erros.append("Nenhum membro identificado no ranking.")
 
@@ -462,20 +394,19 @@ def classificar_elenco(
         "fonteElenco": ctx.fonte_elenco,
         "fontesHistorico": {str(n): ctx.fontes[n] for n in sorted(ctx.fontes)},
         "contagens": {
-            "atuais": len(elenco_atual),
+            "atuais": len(atual),
             "permanecem": len(permanecem),
             "saidos": len(saidos),
             "novos": len(novos),
             "retornantes": len(retornantes),
-            "mantidosAusentes": len(mantidos),
+            "ausentes": len(ausentes),
         },
-        "atuais": elenco_atual,
+        "atuais": ordem_atual,
         "permanecem": permanecem,
         "saidos": saidos,
         "novos": novos,
         "retornantes": retornantes,
-        "mantidosAusentes": mantidos,
-        "sugestoes": sugestoes,
+        "ausentes": ausentes,
         "avisos": avisos,
         "erros": erros,
     }
@@ -498,18 +429,6 @@ def _partes(status: str) -> list[str]:
     return [p.strip() for p in (status or "").split(";") if p.strip()]
 
 
-def _sem_status(status: str, remover: str) -> str:
-    return ";".join(p for p in _partes(status) if p != remover)
-
-
-def _nome_plausivel(nome: str) -> bool:
-    return (
-        TAMANHO_NOME_MIN <= len(nome) <= TAMANHO_NOME_MAX
-        and re.fullmatch(r"\w+", nome) is not None
-        and not nome.isdigit()
-    )
-
-
 def _distancia_continuidade(dano: int, referencia: int) -> float:
     if dano <= 0 or referencia <= 0:
         return math.inf
@@ -517,21 +436,20 @@ def _distancia_continuidade(dano: int, referencia: int) -> float:
 
 
 def analisar_elenco(registros: list[dict], ctx: ContextoElenco) -> ResultadoElenco:
-    """Decide, linha a linha, quem é membro conhecido, novo, retornante ou pendente.
+    """Cruza as linhas lidas pelo OCR com o elenco declarado em NOMES_VALIDOS.
 
-    - Linha cujo nome não casou com ninguém, mas com frequência e dano válidos e
-      uma grafia que se repete nas leituras do OCR, vira MEMBRO NOVO (automático).
+    - Linha cujo nome não casou com ninguém do elenco fica PENDENTE e gera erro
+      explicando o que fazer (adicionar o nick a NOMES_VALIDOS, se for membro
+      novo). A automação nunca cadastra ninguém sozinha.
     - Duas linhas disputando o mesmo nome com danos diferentes são resolvidas pela
       continuidade com o dano da raid anterior; a perdedora fica pendente.
-    - O restante (nome ilegível, dano/frequência duvidosos) continua pendente e
-      bloqueia a promoção, como antes.
+    - Quem está em NOMES_VALIDOS e não aparece no ranking entra como ausente (0/21).
     """
     linhas = deepcopy(registros)
     avisos: list[str] = list(ctx.avisos)
     erros: list[str] = []
-    conhecidos = {n.casefold(): n for n in [*ctx.roster_anterior, *ctx.nomes_historicos]}
 
-    # 1) nomes não resolvidos: membro novo (consenso entre leituras) ou pendência
+    # 1) nomes não resolvidos: pendência explicada (nunca aceitos automaticamente)
     for linha in linhas:
         partes = _partes(linha.get("status"))
         if STATUS_REVISAR not in partes:
@@ -540,31 +458,33 @@ def analisar_elenco(registros: list[dict], ctx: ContextoElenco) -> ResultadoElen
         if STATUS_DANO_SUSPEITO in partes or STATUS_FREQUENCIA_SUSPEITA in partes:
             avisos.append(f"{local}: nome não reconhecido e dano/frequência duvidosos; mantida como pendente.")
             continue
-
-        lido = (linha.get("nome_candidato") or "").strip()
+        lido = (linha.get("nome_candidato") or linha.get("nome_ocr") or linha.get("nome") or "").strip()
         votos = int(linha.get("nome_candidato_votos") or 0)
-        chave = lido.casefold()
+        total = int(linha.get("nome_candidato_leituras") or 0)
+        leitura = f"leitura do OCR: {lido!r}, {votos}/{total} leituras" if total else f"leitura do OCR: {lido!r}"
+        erros.append(
+            f"{local}: nome fora de NOMES_VALIDOS ({leitura}). Se é membro novo, adicione o nick em "
+            "NOMES_VALIDOS (src/config.py) e, se tiver caracteres que o Tesseract não lê, um alias em "
+            "ALIASES_MEMBROS; confira o recorte em output/revisao/."
+        )
 
-        if chave in ctx.nao_e_novo:
-            nome, origem = ctx.nao_e_novo[chave], "correcao_manual"
-        elif chave in ctx.renomear_novos:
-            nome, origem = ctx.renomear_novos[chave], "correcao_manual"
-        elif votos >= VOTOS_MINIMOS_NOME_NOVO and _nome_plausivel(lido):
-            nome, origem = lido, "consenso_ocr"
-        else:
-            avisos.append(
-                f"{local}: nome ilegível (leitura {lido!r}, {votos} voto(s)). Pode ser membro novo com nome em "
-                "outro alfabeto: confira o recorte em output/revisao e use ELENCO_MANUAL_POR_RAID."
+    # 1b) membro NOVO reconhecido só por semelhança: a grafia vem da lista digitada,
+    # e sem histórico não há como validá-la. Um erro de digitação em NOMES_VALIDOS
+    # (ex.: "Adotados" em vez de "Adotadoss") seria aceito em silêncio pelo fuzzy.
+    if ctx.fonte_elenco == "historico":
+        conhecidos = set(ctx.roster_anterior) | set(ctx.nomes_historicos)
+        avisados: set[str] = set()
+        for linha in linhas:
+            nome = linha.get("nome")
+            if linha.get("nome_metodo") != "fuzzy" or not nome or nome in conhecidos or nome in avisados:
+                continue
+            avisados.add(nome)
+            erros.append(
+                f"{linha.get('imagem_origem')} linha {linha.get('linha')}: '{nome}' (NOMES_VALIDOS) é membro novo e só "
+                f"casou por semelhança com a leitura do OCR {str(linha.get('nome_lido') or '').strip()!r}. Confira a grafia "
+                "exata no jogo: se NOMES_VALIDOS tiver erro de digitação, corrija; se for ruído do OCR, "
+                "cadastre a leitura em ALIASES_MEMBROS."
             )
-            continue
-
-        if nome.casefold() in conhecidos:           # leitura de alguém já conhecido
-            nome = conhecidos[nome.casefold()]
-            linha["status"] = juntar_status(_sem_status(linha.get("status"), STATUS_REVISAR), "nome_corrigido")
-        else:
-            linha["status"] = juntar_status(_sem_status(linha.get("status"), STATUS_REVISAR), STATUS_NOVO_MEMBRO)
-            linha["_origem_nome_novo"] = origem
-        linha["nome"] = nome
 
     # 2) duas linhas com o mesmo nome e danos diferentes: continuidade com a raid anterior
     por_nome: dict[str, list[dict]] = defaultdict(list)
@@ -584,19 +504,26 @@ def analisar_elenco(registros: list[dict], ctx: ContextoElenco) -> ResultadoElen
         for linha in grupo:
             if (parse_int(linha.get("dano")), str(linha.get("frequencia"))) == chave_vencedora:
                 continue
-            linha["status"] = juntar_status(linha.get("status"), STATUS_REVISAR)
+            linha["status"] = ";".join([*_partes(linha.get("status")), STATUS_REVISAR])
             avisos.append(
                 f"{linha.get('imagem_origem')} linha {linha.get('linha')}: disputava o nome '{nome}' com "
                 f"{vencedora.get('imagem_origem')} linha {vencedora.get('linha')}; ficou com a mais próxima do dano "
                 f"da Raid {ultima['raid']} e esta ficou pendente."
             )
 
-    # 3) quem aparece no ranking
+    # 3) quem aparece no ranking (só entra quem está em NOMES_VALIDOS: defesa extra
+    # para linhas já resolvidas por outro elenco; a lista nunca é ampliada aqui)
+    permitidos = set(ctx.roster_atual)
     encontrados: dict[str, dict] = {}
     for linha in linhas:
         nome = linha.get("nome")
-        partes = _partes(linha.get("status"))
-        if not nome or STATUS_REVISAR in partes:
+        if not nome or STATUS_REVISAR in _partes(linha.get("status")):
+            continue
+        if nome not in permitidos:
+            erros.append(
+                f"{linha.get('imagem_origem')} linha {linha.get('linha')}: nome fora de NOMES_VALIDOS: '{nome}'. "
+                "Se é membro novo, adicione o nick em NOMES_VALIDOS (src/config.py)."
+            )
             continue
         dano = parse_int(linha.get("dano"))
         atual = encontrados.get(nome)
@@ -608,23 +535,6 @@ def analisar_elenco(registros: list[dict], ctx: ContextoElenco) -> ResultadoElen
             "imagem": linha.get("imagem_origem"),
             "linha": linha.get("linha"),
         }
-        if STATUS_NOVO_MEMBRO in partes:
-            encontrados[nome]["origem"] = linha.get("_origem_nome_novo", "consenso_ocr")
-            encontrados[nome]["leituraOcr"] = linha.get("nome_candidato") or linha.get("nome_ocr")
-            encontrados[nome]["votos"] = linha.get("nome_candidato_votos")
-            encontrados[nome]["leituras"] = linha.get("nome_candidato_leituras")
-            stem = Path(str(linha.get("imagem_origem"))).stem
-            encontrados[nome]["recorte"] = (
-                f"output/revisao/raid_{ctx.raid}/{stem}_linha{int(linha.get('linha') or 0):02d}_nome.png"
-            )
-
-    # Nomes que não vieram do matcher (modelo visual/correção manual) e que
-    # ninguém conhece também são membros novos.
-    for linha in linhas:
-        linha.pop("_origem_nome_novo", None)
-    for nome, dados in encontrados.items():
-        if nome not in conhecidos.values() and "origem" not in dados:
-            dados["origem"] = "correcao_manual_ou_modelo_visual"
 
     elenco = classificar_elenco(ctx, encontrados)
     erros.extend(elenco.pop("erros"))
@@ -648,12 +558,12 @@ def auditar_raid(raid_numero: int, dir_json: Path = DIR_JSON_RAIDS, dir_web: Pat
     payload = _ler_json(Path(dir_json) / f"raid_{raid_numero}.json")
     if payload is None:
         raise FileNotFoundError(f"output/json/raid_{raid_numero}.json não encontrado.")
-    ctx = construir_contexto(raid_numero, dir_json=dir_json, dir_web=dir_web)
-    encontrados, ausentes = {}, []
+    nomes, encontrados = [], {}
     for membro in payload.get("membros", []):
         nome = membro.get("nome")
         if not nome:
             continue
+        nomes.append(nome)
         if parse_int(membro.get("dano")) > 0:
             encontrados[nome] = {
                 "dano": parse_int(membro.get("dano")),
@@ -661,32 +571,36 @@ def auditar_raid(raid_numero: int, dir_json: Path = DIR_JSON_RAIDS, dir_web: Pat
                 "imagem": membro.get("imagem_origem") or None,
                 "linha": membro.get("linha"),
             }
-        else:
-            ausentes.append(nome)
-    return classificar_elenco(ctx, encontrados, mantidos_ausentes=ausentes)
+    ctx = construir_contexto(raid_numero, nomes_validos=nomes, dir_json=dir_json, dir_web=dir_web)
+    return classificar_elenco(ctx, encontrados)
 
+
+# ============================================================
+# FEEDBACK NO TERMINAL
+# ============================================================
 
 def imprimir_resumo(elenco: dict) -> None:
+    """Mostra ao desenvolvedor o que a automação reconheceu ao comparar o elenco."""
     c = elenco["contagens"]
+    ant = elenco["raidAnterior"]
+    base = f"comparado com a Raid {ant}" if ant is not None else "sem raid anterior para comparar"
+    print(f"Elenco da Raid {elenco['raid']} ({base}; fonte: NOMES_VALIDOS)")
     print(
-        f"Elenco da Raid {elenco['raid']} (anterior: {elenco['raidAnterior']}) | atuais {c['atuais']} | "
-        f"permanecem {c['permanecem']} | saíram {c['saidos']} | novos {c['novos']} | retornantes {c['retornantes']}"
+        f"  no elenco {c['atuais']} | permanecem {c['permanecem']} | saíram {c['saidos']} | "
+        f"novos {c['novos']} | retornantes {c['retornantes']} | ausentes no ranking {c['ausentes']}"
     )
-    for rotulo, chave in (("SAÍRAM", "saidos"), ("NOVOS", "novos"), ("RETORNANTES", "retornantes")):
-        for item in elenco[chave]:
-            detalhe = ""
-            if chave == "saidos":
-                detalhe = f" (última: Raid {item['ultimaRaidComDano']}, {item['ultimaFrequencia']})"
-            elif chave == "novos":
-                dano = f"{item['dano']:,}".replace(",", ".")
-                detalhe = f" (posição {item['posicao']}, {item.get('frequencia')}, dano {dano})"
-            elif chave == "retornantes":
-                detalhe = f" (última no elenco: Raid {item.get('ultimaRaidNoElenco')})"
-            print(f"  {rotulo:11} {item['nome']}{detalhe}")
-    if elenco["mantidosAusentes"]:
-        print("  MANTIDOS AUSENTES: " + ", ".join(elenco["mantidosAusentes"]))
-    for sugestao in elenco.get("sugestoes", []):
-        print("  DICA:", sugestao["motivo"])
+    for item in elenco["saidos"]:
+        ultima = f" (última: Raid {item['ultimaRaidComDano']}, {item['ultimaFrequencia']})" if item["ultimaRaidComDano"] else ""
+        print(f"  [SAIU]       {item['nome']}{ultima}")
+    for item in elenco["novos"]:
+        if item["posicao"]:
+            print(f"  [NOVO]       {item['nome']} (posição {item['posicao']}, {item['frequencia']}, dano {_formatar_dano(item['dano'])})")
+        else:
+            print(f"  [NOVO]       {item['nome']} (não apareceu no ranking: 0/21)")
+    for item in elenco["retornantes"]:
+        print(f"  [RETORNOU]   {item['nome']} (última no elenco: Raid {item.get('ultimaRaidNoElenco')})")
+    for nome in elenco["ausentes"]:
+        print(f"  [AUSENTE]    {nome} (em NOMES_VALIDOS, fora do ranking: 0/21)")
 
 
 def main(argv: list[str] | None = None) -> int:

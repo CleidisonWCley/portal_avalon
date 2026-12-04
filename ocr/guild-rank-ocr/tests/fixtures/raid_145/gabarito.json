@@ -1,0 +1,232 @@
+{
+  "raid": 145,
+  "perfil": "celular 2340x1080",
+  "origem": "conferido visualmente nos 5 prints (30 linhas); grafias de 爱ZERO, Adotadoss, Dark123 e icaro confirmadas pelo líder",
+  "membros_total": 30,
+  "dano_total": 140143172989,
+  "linhas": [
+    {
+      "imagem": "img1.jpg",
+      "linha": 1,
+      "nome": "Hela",
+      "frequencia": "21/21",
+      "dano": 8094687241
+    },
+    {
+      "imagem": "img1.jpg",
+      "linha": 2,
+      "nome": "Cley",
+      "frequencia": "21/21",
+      "dano": 8074954385
+    },
+    {
+      "imagem": "img1.jpg",
+      "linha": 3,
+      "nome": "Krelian",
+      "frequencia": "21/21",
+      "dano": 8072508261
+    },
+    {
+      "imagem": "img1.jpg",
+      "linha": 4,
+      "nome": "ヴァルディネイ",
+      "frequencia": "21/21",
+      "dano": 7627600522
+    },
+    {
+      "imagem": "img1.jpg",
+      "linha": 5,
+      "nome": "Dennis",
+      "frequencia": "21/21",
+      "dano": 7411723256
+    },
+    {
+      "imagem": "img1.jpg",
+      "linha": 6,
+      "nome": "Adotadoss",
+      "frequencia": "21/21",
+      "dano": 7380068074
+    },
+    {
+      "imagem": "img2.jpg",
+      "linha": 1,
+      "nome": "Gashak",
+      "frequencia": "21/21",
+      "dano": 7362509290
+    },
+    {
+      "imagem": "img2.jpg",
+      "linha": 2,
+      "nome": "Sr_Mendes",
+      "frequencia": "21/21",
+      "dano": 7238088789
+    },
+    {
+      "imagem": "img2.jpg",
+      "linha": 3,
+      "nome": "Lux",
+      "frequencia": "21/21",
+      "dano": 7224581236
+    },
+    {
+      "imagem": "img2.jpg",
+      "linha": 4,
+      "nome": "Leon",
+      "frequencia": "21/21",
+      "dano": 7064675496
+    },
+    {
+      "imagem": "img2.jpg",
+      "linha": 5,
+      "nome": "Kanao",
+      "frequencia": "21/21",
+      "dano": 6875591201
+    },
+    {
+      "imagem": "img2.jpg",
+      "linha": 6,
+      "nome": "KAELINA",
+      "frequencia": "21/21",
+      "dano": 6265471543
+    },
+    {
+      "imagem": "img3.jpg",
+      "linha": 1,
+      "nome": "Aurora",
+      "frequencia": "21/21",
+      "dano": 6236798747
+    },
+    {
+      "imagem": "img3.jpg",
+      "linha": 2,
+      "nome": "Capibara",
+      "frequencia": "15/21",
+      "dano": 4672673711
+    },
+    {
+      "imagem": "img3.jpg",
+      "linha": 3,
+      "nome": "SirAudino",
+      "frequencia": "15/21",
+      "dano": 4445988842
+    },
+    {
+      "imagem": "img3.jpg",
+      "linha": 4,
+      "nome": "カミナリ",
+      "frequencia": "21/21",
+      "dano": 4240011161
+    },
+    {
+      "imagem": "img3.jpg",
+      "linha": 5,
+      "nome": "Ramigam",
+      "frequencia": "16/21",
+      "dano": 4193814072
+    },
+    {
+      "imagem": "img3.jpg",
+      "linha": 6,
+      "nome": "Ino",
+      "frequencia": "18/21",
+      "dano": 3914928167
+    },
+    {
+      "imagem": "img4.jpg",
+      "linha": 1,
+      "nome": "Dark123",
+      "frequencia": "21/21",
+      "dano": 3878340433
+    },
+    {
+      "imagem": "img4.jpg",
+      "linha": 2,
+      "nome": "Cosmos",
+      "frequencia": "15/21",
+      "dano": 3499942955
+    },
+    {
+      "imagem": "img4.jpg",
+      "linha": 3,
+      "nome": "math",
+      "frequencia": "15/21",
+      "dano": 3241159445
+    },
+    {
+      "imagem": "img4.jpg",
+      "linha": 4,
+      "nome": "tang",
+      "frequencia": "13/21",
+      "dano": 2836756623
+    },
+    {
+      "imagem": "img4.jpg",
+      "linha": 5,
+      "nome": "Carlinhozz",
+      "frequencia": "15/21",
+      "dano": 2789333521
+    },
+    {
+      "imagem": "img4.jpg",
+      "linha": 6,
+      "nome": "kia",
+      "frequencia": "18/21",
+      "dano": 2638212927
+    },
+    {
+      "imagem": "img5.jpg",
+      "linha": 1,
+      "nome": "Ger",
+      "frequencia": "6/21",
+      "dano": 1715142598
+    },
+    {
+      "imagem": "img5.jpg",
+      "linha": 2,
+      "nome": "icaro",
+      "frequencia": "3/21",
+      "dano": 1182036210
+    },
+    {
+      "imagem": "img5.jpg",
+      "linha": 3,
+      "nome": "爱ZERO",
+      "frequencia": "3/21",
+      "dano": 664158842
+    },
+    {
+      "imagem": "img5.jpg",
+      "linha": 4,
+      "nome": "utiago",
+      "frequencia": "3/21",
+      "dano": 531037662
+    },
+    {
+      "imagem": "img5.jpg",
+      "linha": 5,
+      "nome": "PeSH",
+      "frequencia": "5/21",
+      "dano": 520008189
+    },
+    {
+      "imagem": "img5.jpg",
+      "linha": 6,
+      "nome": "pato_loko",
+      "frequencia": "15/21",
+      "dano": 250369590
+    }
+  ],
+  "elenco_esperado": {
+    "saidos": [
+      "MJ馬McQueen",
+      "DuckDolnad"
+    ],
+    "novos": [
+      "Adotadoss",
+      "Dark123",
+      "icaro",
+      "爱ZERO"
+    ],
+    "retornantes": []
+  }
+}

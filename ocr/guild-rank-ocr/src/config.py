@@ -14,22 +14,32 @@ OCR_LANG = "eng"
 # o extractor tenta localizar automaticamente.
 TESSERACT_CMD_WINDOWS = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
 
+# Pasta dos screenshots da raid a processar (substitua os arquivos a cada raid).
+# Os prints ficam fora do Git; o que fica versionado é a fixture em tests/fixtures.
+DIR_IMAGENS_RAID = Path(__file__).resolve().parent.parent / "assets" / "images"
+
 EXTENSOES_IMAGEM = [".jpeg", ".jpg", ".png"]
 PADRAO_NOME_IMAGEM = r"^img([1-5])\.(?:jpeg|jpg|png)$"
 MAXIMO_IMAGENS = 5
 
 # ============================================================
-# MEMBROS OFICIAIS DA GUILDA
+# MEMBROS DA GUILDA NESTA RAID  (única lista que você edita a cada raid)
 # ============================================================
-# ATENÇÃO: a partir da V7.9.1 o elenco de cada raid NÃO é mais mantido à mão.
-# Ele é calculado automaticamente por ``src/utils/elenco.py`` comparando o
-# ranking lido com o histórico das raids anteriores (permanecem / saíram /
-# novos / retornantes). Entradas e saídas nunca exigem editar esta lista.
+# Antes de rodar o OCR, deixe aqui exatamente quem está na guilda NESTA raid:
+#   - entrou alguém?  acrescente o nick (grafia exata do jogo);
+#   - alguém saiu?    apague o nick.
+# O código conta por conta própria o que mudou (compara esta lista com a raid
+# anterior no histórico) e avisa no terminal: "SAIU", "NOVO", "RETORNOU" ou
+# "AUSENTE". Ele NUNCA altera esta lista sozinho:
+#   - nick no ranking que não está aqui  -> linha pendente (erro explicado);
+#   - nick aqui que não aparece no ranking -> entra como ausente (0/21).
+# Nick com caracteres que o Tesseract não lê (kana, kanji) precisa também de
+# um alias em ALIASES_MEMBROS (ex.: "爱ZERO", lido como "ZERO") ou de um modelo
+# visual em MODELOS_NOMES. O número de nomes não pode passar de CAPACIDADE_GUILDA.
 #
-# ``NOMES_VALIDOS`` virou somente a BASE DE PARTIDA: o elenco da última raid
-# promovida. Ela só é usada (a) quando não existe nenhum histórico para
-# comparar e (b) por ferramentas/testes que precisam de um elenco de referência.
-# Elenco base = Raid 143 (última promovida).
+# Elenco atual: Raid 145 (30 membros). Mudanças desde a Raid 143:
+#   saíram:  Snowers (144), MJ馬McQueen (145)   |   DuckDolnad (entrou e saiu)
+#   entraram: KAELINA (144), Adotadoss, Dark123, icaro, 爱ZERO (145)
 NOMES_VALIDOS = [
     "Cley",
     "Hela",
@@ -41,7 +51,6 @@ NOMES_VALIDOS = [
     "Kanao",
     "SirAudino",
     "Aurora",
-    "Snowers",
     "Ger",
     "Capibara",
     "ヴァルディネイ",
@@ -55,9 +64,13 @@ NOMES_VALIDOS = [
     "PeSH",
     "utiago",
     "Carlinhozz",
-    "MJ馬McQueen",
     "tang",
     "pato_loko",
+    "KAELINA",
+    "Adotadoss",
+    "Dark123",
+    "icaro",
+    "爱ZERO",
 ]
 
 # Apelidos e variações conhecidas. Aliases de 1 ou 2 caracteres são aceitos
@@ -84,6 +97,8 @@ ALIASES_MEMBROS = {
     "Carlinhozz": ["Bcartinnozz", "carlinhoz Sm", "Carlinhozz Sm"],
     "Gashak": ["Goshok  "],
     "Ramigam": ["ramicam Sm "],
+    # O Tesseract (eng) não lê o ideograma e devolve só "ZERO".
+    "爱ZERO": ["ZERO", "Zero"],
 }
 
 CORRECOES_OCR_NOMES = {
@@ -130,19 +145,9 @@ CORRECOES_OCR_NOMES = {
 ATAQUES_MAXIMOS_RAID = 21
 FREQUENCIA_PADRAO_AUSENTE = "0/21"
 
-REGRAS_PARTICIPACAO = {
-    "completo": 21,
-    "participou_bem_min": 15,
-    "baixa_participacao_min": 8,
-    "quase_ausente_min": 1,
-    "ausente": 0,
-}
-
-DANO_MINIMO_VALIDO = 0
 DANO_MINIMO_PARA_VALIDACAO = 1_000_000
 DANO_MAXIMO_PLAUSIVEL = 20_000_000_000
 
-STATUS_VALIDO = ""
 STATUS_REVISAR = "revisar"
 STATUS_AUSENTE = "ausente"
 STATUS_DUPLICADO = "duplicado"
@@ -150,7 +155,6 @@ STATUS_DANO_SUSPEITO = "dano_suspeito"
 STATUS_FREQUENCIA_SUSPEITA = "frequencia_suspeita"
 STATUS_LINHA_CORRIGIDA = "linha_corrigida"
 STATUS_NOME_CORRIGIDO = "nome_corrigido"
-STATUS_NOVO_MEMBRO = "novo_membro"
 
 # ============================================================
 # ============================================================
@@ -273,51 +277,16 @@ BADGE_NIVEL_CELULAR = {
 }
 
 # ============================================================
-# ELENCO DINÂMICO (membros atuais / saíram / novos / retornantes)
+# HISTÓRICO USADO PARA COMPARAR O ELENCO (permanecem / saíram / novos / retornantes)
 # ============================================================
 # Onde procurar o histórico de raids anteriores (relativo ao subprojeto).
 DIR_JSON_RAIDS = Path(__file__).resolve().parent.parent / "output" / "json"
 DIR_DADOS_WEB_RAIDS = Path(__file__).resolve().parent.parent.parent.parent / "web" / "data" / "raids"
 
-# Para aceitar automaticamente um nome que não existe no histórico (membro
-# novo), o texto lido precisa se repetir em pelo menos N leituras do Tesseract
-# (3 variantes de imagem x 2 modos). Abaixo disso a linha fica pendente.
-VOTOS_MINIMOS_NOME_NOVO = 2
+# Limites de tamanho de um nick lido pelo OCR (usados só para sugerir a leitura
+# de um nome desconhecido no relatório de pendências).
 TAMANHO_NOME_MIN = 3
 TAMANHO_NOME_MAX = 20
-
-# Sugestão (nunca aplicada sozinha) de "troca de nick": quem saiu e quem
-# entrou com dano parecido na raid anterior/atual podem ser a mesma pessoa.
-LIMITE_TROCA_NICK = 0.30
-
-# Rede de segurança permanente: membros que continuam na guilda mesmo quando não
-# aparecem no ranking (não atacaram na raid). Se um nome desta lista sumir do
-# ranking, ele entra como AUSENTE (0/21) em vez de ser classificado como "saiu".
-# O código não tem como saber sozinho que alguém só faltou, então use esta lista
-# para os casos raros em que você sabe que o membro continua na guilda.
-# Quando o membro realmente sair, remova o nome daqui ou confirme a saída em
-# ELENCO_MANUAL_POR_RAID ("saidas_confirmadas"), que tem precedência.
-MEMBROS_SEMPRE_NO_ELENCO: list[str] = [
-    # "NomeExato",
-]
-
-# Correções de elenco vinculadas à raid, no mesmo espírito de
-# CORRECOES_LINHAS_POR_RAID: só o bloco da raid executada é carregado.
-#   "manter_ausentes": membros que NÃO aparecem no ranking mas continuam na
-#                      guilda (0 ataques). Sem isso, quem some do ranking é
-#                      tratado como "saiu".
-#   "renomear_novos":  {"lido": "correto"} quando a grafia lida de um membro
-#                      novo precisa de ajuste manual.
-#   "nao_e_novo":      {"lido": "Nome Existente"} quando uma leitura foi
-#                      confundida com um membro novo (nick conhecido).
-#   "saidas_confirmadas": saídas que o líder confirmou (deixam de ser "inferidas").
-#   "novos_confirmados":  membros novos cuja grafia foi conferida no jogo.
-ELENCO_MANUAL_POR_RAID = {
-    144: {
-        "saidas_confirmadas": ["Snowers"],
-        "novos_confirmados": ["KAELINA", "DuckDolnad"],
-    },
-}
 
 # --- MODELOS VISUAIS DE NOMES ---
 # O Tesseract (idioma "eng") não lê japonês nem o kanji de MJ馬McQueen. Em vez
@@ -344,18 +313,9 @@ ALTURA_NORMALIZADA_NOME = 32
 # entre os dois formatos de referência conhecidos.
 LIMIAR_PROPORCAO_CELULAR = 1.85
 
-# Nomes mantidos por compatibilidade com código antigo — sempre apontam
-# para o perfil TABLET; código novo deve escolher o perfil dinamicamente
-# via `selecionar_perfil()` em src/ocr/extractor.py.
-LARGURA_BASE = LARGURA_BASE_TABLET
-ALTURA_BASE = ALTURA_BASE_TABLET
-REGIOES_BASE_PIXELS = REGIOES_BASE_PIXELS_TABLET
-INCREMENTO_Y_BASE = INCREMENTO_Y_BASE_TABLET
+# Linhas por print do perfil tablet (padrão quando a imagem não puder ser lida).
+# O perfil é escolhido dinamicamente por `selecionar_perfil()` em src/ocr/extractor.py.
 NUMERO_LINHAS = NUMERO_LINHAS_TABLET
-
-# Compatibilidade com código antigo.
-REGIOES_BASE = REGIOES_BASE_PIXELS
-INCREMENTO_Y = INCREMENTO_Y_BASE
 
 # ============================================================
 # DEBUG E QUALIDADE
@@ -486,5 +446,3 @@ CORRECOES_LINHAS_POR_RAID = {
 # ============================================================
 
 ORDENAR_POR_DANO = True
-REMOVER_LINHAS_VAZIAS = True
-MARCAR_REVISAO_AUTOMATICA = True

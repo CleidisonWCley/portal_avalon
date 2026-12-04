@@ -10,6 +10,7 @@ from __future__ import annotations
 import csv
 import json
 import re
+import os
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
@@ -182,7 +183,7 @@ def test_ocr_alignment_and_raid_143_fixture() -> None:
 
     sys.path.insert(0, str(OCR_ROOT))
     import src.config as ocr_config  # noqa: E402
-    from src.utils.name_matcher import corrigir_nome  # noqa: E402
+    from src.utils.name_matcher import corrigir_nome, corrigir_nome_detalhado  # noqa: E402
     from src.utils.postprocess import verificar_ordem_ranking  # noqa: E402
     from src.utils.text_cleaning import limpar_nome  # noqa: E402
 
@@ -247,8 +248,12 @@ def test_ocr_alignment_and_raid_143_fixture() -> None:
 
     expected = {(row["imagem"], row["linha"]): row for row in gabarito["linhas"]}
     raw_rows: list[dict] = []
+    # NOMES_VALIDOS é o elenco da raid ATUAL; a Raid 143 tem o seu próprio elenco (o do gabarito).
+    elenco_143 = sorted({row["nome"] for row in gabarito["linhas"]})
     for number in range(1, 5):
-        raw_rows.extend(extractor.processar_imagem(str(fixture / f"img{number}.jpeg"), 7))
+        raw_rows.extend(extractor.processar_imagem(
+            str(fixture / f"img{number}.jpeg"), 7, lambda texto: corrigir_nome_detalhado(texto, elenco_143), None,
+        ))
     check(len(raw_rows) == 28, "OCR produziu 28 linhas")
     divergences = []
     for row in raw_rows:
@@ -262,23 +267,46 @@ def test_ocr_alignment_and_raid_143_fixture() -> None:
     check(len(unique) == 27 and sum(unique.values()) == gabarito["dano_total"], "27 membros e dano total fiel ao gabarito")
 
 
-def test_ocr_elenco_dinamico_and_raid_144_fixture() -> None:
-    section("OCR: elenco dinâmico (permanecem/saíram/novos/retornantes) e gabarito da Raid 144 (celular)")
+def _linhas_ocr(fixture: Path, numeros: range, linhas_por_print: int, resolver) -> list[dict]:
+    from src.ocr import extractor  # noqa: E402
+
+    saida: list[dict] = []
+    for number in numeros:
+        saida.extend(extractor.processar_imagem(str(fixture / f"img{number}.jpg"), linhas_por_print, resolver, None))
+    return saida
+
+
+def _divergencias(registros: list[dict], gabarito: dict) -> list[str]:
+    esperado = {(l["imagem"], l["linha"]): l for l in gabarito["linhas"]}
+    saida = []
+    for row in registros:
+        want = esperado[(str(row["imagem_origem"]).lower(), row["linha"])]
+        got = (row.get("nome"), row.get("frequencia"), int(row.get("dano") or 0))
+        if got != (want["nome"], want["frequencia"], want["dano"]):
+            saida.append(f"{row['imagem_origem']}#{row['linha']}: {got} != {(want['nome'], want['frequencia'], want['dano'])}")
+    return saida
+
+
+def test_ocr_elenco_por_nomes_validos_and_raid_144_fixture() -> None:
+    section("OCR: elenco declarado em NOMES_VALIDOS (permanecem/saíram/novos/retornantes) e gabarito da Raid 144 (celular)")
 
     sys.path.insert(0, str(OCR_ROOT))
     import src.config as ocr_config  # noqa: E402
-    from src.utils.elenco import analisar_elenco, auditar_raid, construir_contexto  # noqa: E402
+    from src.utils.elenco import analisar_elenco, auditar_raid, construir_contexto, validar_elenco  # noqa: E402
     from src.utils.name_matcher import corrigir_nome  # noqa: E402
 
-    # Regressão da vírgula faltando: "pato_loko" "DuckDonald" virou um nome só.
+    # A lista escrita à mão é validada antes de qualquer OCR (regressão da vírgula faltando).
     nomes = ocr_config.NOMES_VALIDOS
-    check(len(nomes) == len(set(nomes)), "NOMES_VALIDOS sem duplicatas")
-    colados = [a + b for a in nomes for b in nomes if a != b and (a + b) in nomes]
-    check(not colados, "NOMES_VALIDOS sem nomes colados por vírgula faltando" if not colados else f"nomes colados: {colados}")
+    check(validar_elenco(nomes) == [], "NOMES_VALIDOS válido: sem duplicatas, sem nomes colados, dentro da capacidade")
+    check(len(nomes) <= ocr_config.CAPACIDADE_GUILDA, "NOMES_VALIDOS não excede a capacidade da guilda")
+    check(any("repetido" in e for e in validar_elenco(["Cley", "cley"])), "validador pega nome repetido (sem diferenciar maiúsculas)")
+    check(any("colados" in e for e in validar_elenco(["pato_loko", "DuckDonald", "pato_lokoDuckDonald"])), "validador pega nomes colados por vírgula faltando")
+    check(any("espaço" in e for e in validar_elenco(["Cley ", "Hela"])), "validador pega espaço sobrando")
+    check(any("comporta" in e for e in validar_elenco([f"n{i}" for i in range(ocr_config.CAPACIDADE_GUILDA + 1)])), "validador pega elenco acima da capacidade")
 
     # O matcher respeita o elenco informado e não confunde membro novo com outro.
     check(corrigir_nome("KAELINA", ["Cley", "kia", "KAELINA"]) == ("KAELINA", ""), "matcher aceita membro do elenco informado")
-    check(corrigir_nome("KAELINA")[1] == "revisar", "membro desconhecido não vira 'kia' (fica para revisão)")
+    check(corrigir_nome("KAELINA", ["Cley", "kia"])[1] == "revisar", "membro fora do elenco não vira 'kia' (fica para revisão)")
 
     # Histórico real: a auditoria reproduz saídas, entradas e retornos já conhecidos.
     e136 = auditar_raid(136)
@@ -309,49 +337,250 @@ def test_ocr_elenco_dinamico_and_raid_144_fixture() -> None:
         print(f"SKIP | OCR da Raid 144 não executado (Tesseract indisponível: {error})")
         return
 
-    contexto = construir_contexto(144, dir_json=OCR_ROOT / "output/json", dir_web=WEB / "data/raids")
+    # O elenco da Raid 144 é o do gabarito (NOMES_VALIDOS reflete sempre a raid atual).
+    elenco_144 = sorted({l["nome"] for l in gabarito["linhas"]})
+    dirs = {"dir_json": OCR_ROOT / "output/json", "dir_web": WEB / "data/raids"}
+    contexto = construir_contexto(144, nomes_validos=elenco_144, **dirs)
     check(contexto.raid_anterior == 143 and contexto.fonte_elenco == "historico", "elenco anterior vem da Raid 143 (histórico)")
 
-    expected = {(row["imagem"], row["linha"]): row for row in gabarito["linhas"]}
-    raw_rows: list[dict] = []
-    for number in range(1, 6):
-        raw_rows.extend(extractor.processar_imagem(str(fixture / f"img{number}.jpg"), 6, contexto.resolver_nome, None))
-    divergences = []
-    for row in raw_rows:
-        want = expected[(row["imagem_origem"], row["linha"])]
-        got_freq, got_dano = row.get("frequencia"), int(row.get("dano") or 0)
-        got_nome = row.get("nome_candidato") if "revisar" in (row.get("status") or "") else row.get("nome")
-        if (got_nome, got_freq, got_dano) != (want["nome"], want["frequencia"], want["dano"]):
-            divergences.append(f"{row['imagem_origem']}#{row['linha']}: {(got_nome, got_freq, got_dano)} != {(want['nome'], want['frequencia'], want['dano'])}")
+    raw_rows = _linhas_ocr(fixture, range(1, 6), 6, contexto.resolver_nome)
     check(len(raw_rows) == 30, "OCR produziu 30 linhas")
+    divergences = _divergencias(raw_rows, gabarito)
     check(not divergences, "OCR de celular bate com o gabarito nas 30 linhas" if not divergences else "divergências:\n" + "\n".join(divergences))
 
     analise = analisar_elenco(raw_rows, contexto)
     esperado = gabarito["elenco_esperado"]
-    check([i["nome"] for i in analise.elenco["saidos"]] == esperado["saidos"], "Snowers detectado como saída (inferida)")
-    check([i["nome"] for i in analise.elenco["novos"]] == esperado["novos"], "KAELINA e DuckDolnad detectados como membros novos")
+    check([i["nome"] for i in analise.elenco["saidos"]] == esperado["saidos"], "Snowers reconhecido como saída (não está mais em NOMES_VALIDOS)")
+    check([i["nome"] for i in analise.elenco["novos"]] == esperado["novos"], "KAELINA e DuckDolnad reconhecidos como novos (estão em NOMES_VALIDOS, sem histórico)")
     check(not analise.elenco["retornantes"] and not analise.erros, "sem retornantes e sem erros de elenco")
     check(len(analise.roster) == 28, "elenco da Raid 144 tem 28 membros")
-    check(not analise.elenco["saidos"][0]["inferido"], "saída de Snowers está confirmada (não é mais inferida)")
-    confirmada = {i["nome"]: i["grafiaConfirmada"] for i in analise.elenco["novos"]}
-    check(confirmada == {"KAELINA": True, "DuckDolnad": True}, "KAELINA e DuckDolnad são novos com grafia confirmada")
+    check(any(a.startswith("SAIU: Snowers") for a in analise.avisos), "terminal informa que Snowers saiu")
+    check(any(a.startswith("NOVO: KAELINA") for a in analise.avisos), "terminal informa que KAELINA é novo")
 
-    # Decisão manual reversível: --manter-ausente devolve Snowers como ausente (0/21).
-    manual = construir_contexto(144, manter_ausentes=["Snowers"], dir_json=OCR_ROOT / "output/json", dir_web=WEB / "data/raids")
-    reverso = analisar_elenco(raw_rows, manual)
-    check(not reverso.elenco["saidos"] and "Snowers" in reverso.roster and len(reverso.roster) == 29, "--manter-ausente mantém Snowers no elenco")
-    check(any("Saída confirmada" in e for e in reverso.erros), "--manter-ausente contradiz saída confirmada e é sinalizado")
-    # Rede de segurança no config: sem saída confirmada, quem some do ranking fica como ausente.
+    # Elenco desatualizado: a automação não adivinha, ela bloqueia ou avisa.
+    sem_kaelina = analisar_elenco(raw_rows, construir_contexto(144, nomes_validos=[n for n in elenco_144 if n != "KAELINA"], **dirs))
+    check(any("fora de NOMES_VALIDOS" in e and "KAELINA" in e for e in sem_kaelina.erros), "novo esquecido em NOMES_VALIDOS vira erro explicado (não é cadastrado sozinho)")
+    com_snowers = analisar_elenco(raw_rows, construir_contexto(144, nomes_validos=elenco_144 + ["Snowers"], **dirs))
+    check("Snowers" in com_snowers.roster and com_snowers.elenco["ausentes"] == ["Snowers"] and not com_snowers.erros, "membro listado mas fora do ranking entra como ausente (0/21)")
+    check(any(a.startswith("AUSENTE: Snowers") for a in com_snowers.avisos), "terminal avisa que Snowers está em NOMES_VALIDOS mas fora do ranking")
+
+
+def test_ocr_correcoes_manuais() -> None:
+    section("OCR: correções manuais por raid (chave tolerante e correção órfã)")
+
+    sys.path.insert(0, str(OCR_ROOT))
+    import src.utils.review as review  # noqa: E402
+
+    original = review.CORRECOES_LINHAS_POR_RAID
+    review.CORRECOES_LINHAS_POR_RAID = {
+        9999: {
+            ("img1.jpeg", 3): {"nome": "Cley", "frequencia": "21/21", "dano": 6418524181},
+            ("img9.jpeg", 1): {"nome": "Ger", "frequencia": "21/21", "dano": 5432498592},
+        }
+    }
+    try:
+        linhas = [{"imagem_origem": "Img1.jpg", "linha": 3, "nome": "Cle", "frequencia": "20/21", "dano": "6418524100",
+                   "status": "revisar", "nome_metodo": "fuzzy"}]
+        revisadas, aplicadas = review.aplicar_correcoes_raid(linhas, 9999)
+        check(len(aplicadas) == 1 and revisadas[0]["nome"] == "Cley" and revisadas[0]["dano"] == "6418524181",
+              "correção cadastrada como img1.jpeg é aplicada ao print Img1.jpg (maiúscula e extensão não importam)")
+        check(revisadas[0]["nome_metodo"] == "correcao_manual", "linha corrigida deixa de contar como leitura por semelhança")
+        check(review.correcoes_nao_aplicadas(linhas, 9999) == [("img9.jpeg", 1)], "correção que não encontra linha é reportada")
+        check(review.correcoes_nao_aplicadas(linhas, 1234) == [], "raid sem bloco de correções não reporta nada")
+        review.CORRECOES_LINHAS_POR_RAID = {9999: {("img1.jpeg", 3): {}, ("Img1.jpg", 3): {}}}
+        try:
+            review.aplicar_correcoes_raid(linhas, 9999)
+            check(False, "correções duplicadas deveriam falhar")
+        except ValueError:
+            check(True, "duas correções para a mesma linha (img1.jpeg e Img1.jpg) são recusadas")
+    finally:
+        review.CORRECOES_LINHAS_POR_RAID = original
+
+
+def test_ocr_raid_145_fixture() -> None:
+    section("OCR: Raid 145 (celular) - 4 novos, 2 saídas e nome com ideograma (爱ZERO)")
+
+    sys.path.insert(0, str(OCR_ROOT))
+    from src.utils.elenco import analisar_elenco, construir_contexto  # noqa: E402
+
+    fixture = OCR_ROOT / "tests/fixtures/raid_145"
+    gabarito = load_json(fixture / "gabarito.json")
+    check(len(gabarito["linhas"]) == 30 and gabarito["membros_total"] == 30, "gabarito da Raid 145 tem 30 membros e 30 linhas")
+    check(sum(l["dano"] for l in gabarito["linhas"]) == gabarito["dano_total"], "gabarito da Raid 145: soma dos danos fecha com o total")
+    danos = [l["dano"] for l in gabarito["linhas"]]
+    check(danos == sorted(danos, reverse=True), "gabarito da Raid 145: ranking em ordem decrescente de dano")
+
+    import cv2  # noqa: E402
+    from src.ocr import extractor  # noqa: E402
+
+    for number in range(1, 6):
+        image = cv2.imread(str(fixture / f"img{number}.jpg"))
+        anchors = extractor.detectar_ancoras_linhas(image, "celular")
+        check(len(anchors) == 6, f"Raid 145 img{number}: 6 linhas detectadas (cartão rosa fixo ignorado)")
+
+    try:
+        import pytesseract  # noqa: E402
+
+        pytesseract.get_tesseract_version()
+    except Exception as error:
+        print(f"SKIP | OCR da Raid 145 não executado (Tesseract indisponível: {error})")
+        return
+
+    elenco_145 = [l["nome"] for l in gabarito["linhas"]]
     dirs = {"dir_json": OCR_ROOT / "output/json", "dir_web": WEB / "data/raids"}
-    sem_confirmar = analisar_elenco(raw_rows, construir_contexto(144, sempre_no_elenco=["Snowers"], manual={}, **dirs))
-    check(not sem_confirmar.elenco["saidos"] and "Snowers" in sem_confirmar.roster and len(sem_confirmar.roster) == 29, "MEMBROS_SEMPRE_NO_ELENCO mantém o ausente no elenco (0/21), sem marcá-lo como saída")
-    check(sem_confirmar.elenco["mantidosAusentes"] == ["Snowers"] and not sem_confirmar.erros, "ausente mantido por config não gera erro")
-    confirmada_vence = analisar_elenco(raw_rows, construir_contexto(144, sempre_no_elenco=["Snowers"], manual={"saidas_confirmadas": ["Snowers"]}, **dirs))
-    check([i["nome"] for i in confirmada_vence.elenco["saidos"]] == ["Snowers"] and "Snowers" not in confirmada_vence.roster, "saída confirmada tem precedência sobre MEMBROS_SEMPRE_NO_ELENCO")
-    invalido = analisar_elenco(raw_rows, construir_contexto(144, sempre_no_elenco=["Snowrs"], manual={}, **dirs))
-    check(any("desconhecido" in e for e in invalido.erros), "nome inválido em MEMBROS_SEMPRE_NO_ELENCO é rejeitado")
-    erro = analisar_elenco(raw_rows, construir_contexto(144, manter_ausentes=["Snowrs"], dir_json=OCR_ROOT / "output/json", dir_web=WEB / "data/raids"))
-    check(any("desconhecido" in e for e in erro.erros), "nome digitado errado em --manter-ausente é rejeitado")
+    contexto = construir_contexto(145, nomes_validos=elenco_145, **dirs)
+    check(contexto.raid_anterior == 144, "elenco anterior da Raid 145 vem da Raid 144")
+    rows = _linhas_ocr(fixture, range(1, 6), 6, contexto.resolver_nome)
+    check(len(rows) == 30, "OCR produziu 30 linhas na Raid 145")
+
+    # Compara DEPOIS da análise: é aqui que apareceriam um nome truncado ("ZERO" no lugar
+    # de "爱ZERO") ou um membro novo mal lido.
+    analise = analisar_elenco(rows, contexto)
+    divergencias = _divergencias(analise.registros, gabarito)
+    check(not divergencias, "Raid 145: nome, frequência e dano batem com o gabarito nas 30 linhas" if not divergencias else "divergências:\n" + "\n".join(divergencias))
+
+    esp = gabarito["elenco_esperado"]
+    check(sorted(i["nome"] for i in analise.elenco["saidos"]) == sorted(esp["saidos"]), "Raid 145: saíram MJ馬McQueen e DuckDolnad")
+    check(sorted(i["nome"] for i in analise.elenco["novos"]) == sorted(esp["novos"]), "Raid 145: novos Adotadoss, Dark123, icaro e 爱ZERO")
+    check(not analise.elenco["retornantes"] and not analise.erros, "Raid 145: sem retornantes e sem erros de elenco")
+    check(len(analise.roster) == 30 and not analise.elenco["ausentes"], "elenco da Raid 145 tem 30 membros, todos no ranking")
+
+    # Travas contra erro de digitação/esquecimento na lista escrita à mão.
+    typo = [("Adotados" if n == "Adotadoss" else n) for n in elenco_145]
+    ctx_typo = construir_contexto(145, nomes_validos=typo, **dirs)
+    erro_typo = analisar_elenco(_linhas_ocr(fixture, range(1, 2), 6, ctx_typo.resolver_nome), ctx_typo)
+    check(any("Adotados" in e and "semelhança" in e for e in erro_typo.erros), "erro de digitação em membro novo (Adotados) não passa em silêncio")
+    sem_dark = construir_contexto(145, nomes_validos=[n for n in elenco_145 if n != "Dark123"], **dirs)
+    erro_dark = analisar_elenco(_linhas_ocr(fixture, range(4, 5), 6, sem_dark.resolver_nome), sem_dark)
+    check(any("Dark123" in e and "fora de NOMES_VALIDOS" in e for e in erro_dark.erros), "novo esquecido (Dark123) vira erro explicado")
+    sem_dennis = analisar_elenco([r for r in rows if r.get("nome") != "Dennis"], contexto)
+    check(sem_dennis.elenco["ausentes"] == ["Dennis"] and "Dennis" in sem_dennis.roster, "quem está em NOMES_VALIDOS e some do ranking entra como ausente")
+
+
+def test_promover_raid_command() -> None:
+    section("Comando único: promover_raid.py (simulação, bloqueios, preservação das bases e restauração)")
+
+    import contextlib
+    import copy
+    import io
+    import shutil
+    import tempfile
+
+    sys.path.insert(0, str(ROOT / "tools"))
+    import promover_raid as pr  # noqa: E402
+
+    # Regressão do Windows: o filho escrevia em cp1252 e a leitura em UTF-8 quebrava (stdout vazio).
+    antigo_ambiente = os.environ.get("PYTHONIOENCODING")
+    os.environ["PYTHONIOENCODING"] = "cp1252"
+    try:
+        resultado = pr.executar([sys.executable, "-c", "print('promoção ação — ok')"])
+    finally:
+        if antigo_ambiente is None:
+            os.environ.pop("PYTHONIOENCODING", None)
+        else:
+            os.environ["PYTHONIOENCODING"] = antigo_ambiente
+    check(resultado.returncode == 0 and "promoção ação" in (resultado.stdout or ""),
+          "saída do script filho é lida em UTF-8 mesmo com o console em cp1252 (Windows)")
+
+    published = load_json(WEB / "data/raids/raid_atual.json")
+    atual = pr.numero_da_raid(published)
+    check(isinstance(atual, int), "raid atual publicada tem número")
+
+    def montar_cenario(pasta: Path, status: str = "validada") -> tuple[Path, Path]:
+        """Projeto temporário: web publicado real + uma raid N+1 sintética validada."""
+        web = pasta / "web"
+        ocr = pasta / "ocr"
+        shutil.copytree(WEB / "data/raids", web)
+        ocr.mkdir()
+        novo = copy.deepcopy(published)
+        novo["raid"]["number"] = atual + 1
+        novo["resumo"]["raidNumber"] = atual + 1
+        novo["resumo"]["endedAt"] = "2099-01-01"
+        novo["raid"]["endedAt"] = "2099-01-01"
+        (ocr / f"raid_{atual + 1}.json").write_text(json.dumps(novo, ensure_ascii=False), encoding="utf-8")
+        relatorio = {"raidNumber": atual + 1, "status": status, "registrosPendentes": 0 if status == "validada" else 2,
+                     "erros": [] if status == "validada" else ["pendente"], "promovida": False}
+        (ocr / f"raid_{atual + 1}_relatorio.json").write_text(json.dumps(relatorio), encoding="utf-8")
+        return web, ocr
+
+    def rodar(web: Path, ocr: Path, **kwargs) -> tuple[int, str]:
+        antigos = (pr.WEB_RAIDS, pr.OCR_JSON)
+        pr.WEB_RAIDS, pr.OCR_JSON = web, ocr
+        saida = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(saida):
+                try:
+                    codigo = pr.promover(atual + 1, **kwargs)
+                except pr.Bloqueio as erro:
+                    print(f"[BLOQUEADO] {erro}")
+                    codigo = 2
+        finally:
+            pr.WEB_RAIDS, pr.OCR_JSON = antigos
+        return codigo, saida.getvalue()
+
+    def hashes(web: Path) -> dict[str, str]:
+        return {f.name: f.read_text(encoding="utf-8") for f in sorted(web.glob("*.json"))}
+
+    with tempfile.TemporaryDirectory() as tmp:
+        web, ocr = montar_cenario(Path(tmp) / "a")
+        antes = hashes(web)
+        codigo, texto = rodar(web, ocr, simular=True, sem_perguntar=False)
+        check(codigo == 0 and hashes(web) == antes, "--simular valida sem gravar nada no portal")
+        check("passa a ser a anterior" in texto, "simulação informa a rotação atual -> anterior")
+
+        codigo, texto = rodar(web, ocr, simular=False, sem_perguntar=True)
+        check(codigo == 0, "promoção em cenário temporário conclui com sucesso")
+        historico = load_json(web / "raid_history.json")
+        numeros = [r["raidNumber"] for r in historico["raids"]]
+        check(numeros[:2] == [atual + 1, atual], "nova raid vira atual e a atual vira anterior")
+        check(numeros[1:] == [r["raidNumber"] for r in load_json(WEB / "data/raids/raid_history.json")["raids"]][: len(numeros) - 1],
+              "bases anteriores preservadas no histórico (média dos jogadores)")
+        esperado = f"Raid promovida: {atual + 1} - Raid anterior: {atual} - bases anteriores preservadas para a média:"
+        check(esperado in texto, "feedback final: 'Raid promovida: XX - Raid anterior: YY - bases anteriores preservadas para a média'")
+        check(load_json(ocr / f"raid_{atual + 1}_relatorio.json").get("promovida") is True, "relatório marca a raid como promovida")
+        codigo, texto = rodar(web, ocr, simular=False, sem_perguntar=True)
+        check(codigo == 2 and "já está marcada como promovida" in texto, "promover duas vezes a mesma raid é bloqueado")
+
+        web, ocr = montar_cenario(Path(tmp) / "b", status="revisao_pendente")
+        antes = hashes(web)
+        codigo, texto = rodar(web, ocr, simular=False, sem_perguntar=True)
+        check(codigo == 2 and hashes(web) == antes, "relatório não validado bloqueia sem gravar nada")
+
+        web, ocr = montar_cenario(Path(tmp) / "c")
+        antes = hashes(web)
+        antes_relatorio = (ocr / f"raid_{atual + 1}_relatorio.json").read_text(encoding="utf-8")
+        original = pr.validar_publicado
+        chamadas = {"n": 0}
+
+        def falha_na_validacao_final(pasta):
+            chamadas["n"] += 1
+            if chamadas["n"] == 2:
+                raise pr.Bloqueio("falha injetada")
+            return original(pasta)
+
+        pr.validar_publicado = falha_na_validacao_final
+        try:
+            pr_codigo, _ = rodar(web, ocr, simular=False, sem_perguntar=True)
+        finally:
+            pr.validar_publicado = original
+        check(pr_codigo == 1, "falha depois da gravação retorna erro")
+        check(hashes(web) == antes and (ocr / f"raid_{atual + 1}_relatorio.json").read_text(encoding="utf-8") == antes_relatorio,
+              "falha depois da gravação restaura portal e relatório ao estado anterior")
+
+    # Bases usadas na média: sumir ou mudar uma base preservada bloqueia.
+    base = {5: [{"n": 1}], 4: [{"n": 2}], 3: [{"n": 3}], 2: [{"n": 4}]}
+    ok = {6: [], 5: base[5], 4: base[4], 3: base[3]}
+    check(pr.conferir_bases_preservadas(base, ok, 6, 4) == [5, 4, 3], "só a base mais antiga sai da janela; as demais são preservadas")
+    try:
+        pr.conferir_bases_preservadas(base, {6: [], 5: base[5], 3: base[3]}, 6, 4)
+        check(False, "base sumida deveria bloquear")
+    except pr.Bloqueio:
+        check(True, "base anterior que some do histórico bloqueia a promoção")
+    try:
+        pr.conferir_bases_preservadas(base, {6: [], 5: [{"n": 99}], 4: base[4], 3: base[3]}, 6, 4)
+        check(False, "base alterada deveria bloquear")
+    except pr.Bloqueio:
+        check(True, "base anterior alterada pela promoção bloqueia")
 
 
 def test_raid_cleanup() -> None:
@@ -600,7 +829,10 @@ def test_suite_consolidation() -> None:
 def main() -> None:
     test_ocr_and_history()
     test_ocr_alignment_and_raid_143_fixture()
-    test_ocr_elenco_dinamico_and_raid_144_fixture()
+    test_ocr_elenco_por_nomes_validos_and_raid_144_fixture()
+    test_ocr_correcoes_manuais()
+    test_ocr_raid_145_fixture()
+    test_promover_raid_command()
     test_raid_cleanup()
     test_registro_evolution()
     test_registro_modal_and_performance()

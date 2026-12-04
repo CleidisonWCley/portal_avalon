@@ -3,7 +3,7 @@
 Use quando um membro tiver nome que o Tesseract não lê (japonês, kanji ou
 símbolos), ou para trocar um modelo que deixou de casar:
 
-    python -m src.gerar_modelos_nomes --imagem images/img1.jpg --linha 6 --nome ヴァルディネイ
+    python -m src.gerar_modelos_nomes --imagem assets/images/img1.jpg --linha 6 --nome ヴァルディネイ
 
 O nome precisa estar em ``MODELOS_NOMES`` (src/config.py), que associa o nome
 oficial ao arquivo PNG em ``assets/nomes``. ``--linha`` é a posição da linha

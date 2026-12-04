@@ -11,6 +11,7 @@ tools/
 ├── test_regressions.py
 ├── test_browser.py
 ├── validate_raid_history.py
+├── promover_raid.py
 ├── promote_raid_history.py
 └── seed_raid_history_from_xlsx.py
 ```
@@ -30,7 +31,8 @@ Pré-requisitos, ambiente virtual, Playwright, cobertura, avisos esperados e sol
 ## Atualização de raid
 
 - `seed_raid_history_from_xlsx.py`: prepara o histórico inicial a partir da planilha;
-- `promote_raid_history.py`: promove uma raid validada e atualiza os JSONs publicados;
+- `promover_raid.py`: **comando único e seguro**: simula, valida, promove com backup e informa `Raid promovida: XX - Raid anterior: YY - bases anteriores preservadas para a média`;
+- `promote_raid_history.py`: rotação do histórico e escrita atômica dos JSONs (usado internamente pelo `promover_raid.py`);
 - `validate_raid_history.py`: valida o estado final antes do commit.
 
 Exemplo para uma nova raid oficial:
@@ -40,16 +42,9 @@ cd ocr/guild-rank-ocr
 python -m src.main --raid 134 --ended-at AAAA-MM-DD --source official
 cd ../..
 
-python tools/promote_raid_history.py \
-  --new-current ocr/guild-rank-ocr/output/json/raid_134.json \
-  --history web/data/raids/raid_history.json \
-  --published-current web/data/raids/raid_atual.json \
-  --published-previous web/data/raids/raid_anterior.json \
-  --report ocr/guild-rank-ocr/output/json/raid_134_relatorio.json
-
-python tools/validate_raid_history.py \
-  --history web/data/raids/raid_history.json \
-  --current web/data/raids/raid_atual.json
+python tools/promover_raid.py --raid 134
 ```
+
+`python tools/promover_raid.py --raid 134 --simular` ensaia sem gravar; sem `--raid`, usa a raid validada mais recente ainda não promovida.
 
 Não crie instruções paralelas de testes neste arquivo. Atualize sempre `docs/TESTES.md` quando a suíte mudar.

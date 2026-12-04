@@ -147,21 +147,3 @@ def corrigir_nome(texto_ocr: str, nomes_validos: Iterable[str] | None = None) ->
     """
     resultado = corrigir_nome_detalhado(texto_ocr, nomes_validos)
     return resultado["nome"], resultado["status"]
-
-
-def corrigir_nome_em_camadas(texto_ocr: str, camadas: list[tuple]) -> dict:
-    """Tenta cada camada na ordem e devolve a primeira que resolve.
-
-    Cada camada é ``(elenco, permitir_fuzzy)`` ou ``(elenco, permitir_fuzzy,
-    usar_aliases)``. O resultado inclui ``camada`` (índice da camada que
-    resolveu, ou ``None``).
-    """
-    ultimo = {"nome": limpar_nome(texto_ocr), "status": STATUS_REVISAR, "metodo": "nenhum", "score": 0.0}
-    for indice, camada in enumerate(camadas):
-        nomes, fuzzy = camada[0], camada[1]
-        aliases = camada[2] if len(camada) > 2 else True
-        resultado = corrigir_nome_detalhado(texto_ocr, nomes, permitir_fuzzy=fuzzy, usar_aliases=aliases)
-        if resultado["status"] != STATUS_REVISAR:
-            return {**resultado, "camada": indice}
-        ultimo = resultado
-    return {**ultimo, "camada": None}

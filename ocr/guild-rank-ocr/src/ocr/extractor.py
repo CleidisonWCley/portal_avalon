@@ -295,11 +295,6 @@ def ocr_recorte_detalhado(recorte, campo: str, resolver_nome=None) -> tuple[str,
     return escolhido, False
 
 
-def ocr_recorte(recorte, campo: str) -> str:
-    """Compatibilidade: devolve só o texto lido (ver ``ocr_recorte_detalhado``)."""
-    return ocr_recorte_detalhado(recorte, campo)[0]
-
-
 def salvar_debug_crop(nome_imagem: str, linha: int, campo: str, recorte) -> None:
     if not GERAR_DEBUG_CROPS or recorte is None:
         return
@@ -565,11 +560,6 @@ def recortes_da_linha(img, hsv, centro_y: int, perfil: str = "tablet") -> dict:
     return {campo: recortar_area(img, *valores) for campo, valores in caixas.items()}
 
 
-def recortes_da_linha_tablet(img, hsv, centro_y: int) -> dict:
-    """Compatibilidade: recortes de uma linha do perfil tablet."""
-    return recortes_da_linha(img, hsv, centro_y, "tablet")
-
-
 # ============================================================
 # LEITURA DE NOMES: CONSENSO PARA MEMBROS NOVOS
 # ============================================================
@@ -668,6 +658,7 @@ def _ler_linha(
                 visual = identificar_nome_visual(cinza)
             if visual:
                 linha_dados["nome"], linha_dados["status"] = visual[0], ""
+                linha_dados["nome_lido"], linha_dados["nome_metodo"] = "", "visual"
                 continue
 
         texto, confiavel = ocr_recorte_detalhado(recorte, campo, resolver_nome)
@@ -675,6 +666,10 @@ def _ler_linha(
             resultado = resolver_nome(texto)
             linha_dados["nome"] = resultado["nome"]
             linha_dados["status"] = resultado["status"]
+            # Auditoria: o que o Tesseract leu e como o nome foi resolvido
+            # (exato, alias, aparado, fuzzy ou nenhum).
+            linha_dados["nome_lido"] = texto
+            linha_dados["nome_metodo"] = resultado.get("metodo", "")
             if resultado["status"] == STATUS_REVISAR:
                 candidato = ler_nome_candidato(recorte)
                 linha_dados["nome_ocr"] = texto

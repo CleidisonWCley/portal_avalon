@@ -1,0 +1,58 @@
+{
+  "raidNumber": 145,
+  "endedAt": "2026-12-02",
+  "source": "official",
+  "status": "validada",
+  "promovida": true,
+  "imagens": [
+    "Img1.jpg",
+    "Img2.jpg",
+    "Img3.jpg",
+    "Img4.jpg",
+    "Img5.jpg"
+  ],
+  "linhasProcessadas": 30,
+  "participantes": 30,
+  "ausentes": 0,
+  "danoTotal": 140143172989,
+  "registrosCorrigidos": 0,
+  "registrosPendentes": 0,
+  "duplicadosDetectados": 0,
+  "elenco": {
+    "raidAnterior": 144,
+    "fonteElenco": "historico",
+    "contagens": {
+      "atuais": 30,
+      "permanecem": 26,
+      "saidos": 2,
+      "novos": 4,
+      "retornantes": 0,
+      "ausentes": 0
+    },
+    "saidos": [
+      "MJ馬McQueen",
+      "DuckDolnad"
+    ],
+    "novos": [
+      "Adotadoss",
+      "Dark123",
+      "icaro",
+      "爱ZERO"
+    ],
+    "retornantes": [],
+    "ausentes": [],
+    "avisos": [
+      "SAIU: MJ馬McQueen estava na Raid 144 e não está mais em NOMES_VALIDOS (última participação: 21/21, Raid 144).",
+      "SAIU: DuckDolnad estava na Raid 144 e não está mais em NOMES_VALIDOS (última participação: 21/21, Raid 144).",
+      "NOVO: Adotadoss está em NOMES_VALIDOS e nunca apareceu em raid anterior (posição 6, 21/21, dano 7.380.068.074).",
+      "NOVO: Dark123 está em NOMES_VALIDOS e nunca apareceu em raid anterior (posição 19, 21/21, dano 3.878.340.433).",
+      "NOVO: icaro está em NOMES_VALIDOS e nunca apareceu em raid anterior (posição 26, 3/21, dano 1.182.036.210).",
+      "NOVO: 爱ZERO está em NOMES_VALIDOS e nunca apareceu em raid anterior (posição 27, 3/21, dano 664.158.842)."
+    ]
+  },
+  "erros": [],
+  "correcoesAplicadas": [],
+  "promovidaEm": "2026-12-04T21:34:13Z",
+  "raidAnterior": 144,
+  "historicoArmazenado": 4
+}

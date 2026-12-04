@@ -9,13 +9,15 @@ from pathlib import Path
 
 from src.config import (
     CAPACIDADE_GUILDA,
+    DIR_IMAGENS_RAID,
     EXTENSOES_IMAGEM,
     MAXIMO_IMAGENS,
+    NOMES_VALIDOS,
     NUMERO_LINHAS,
     PADRAO_NOME_IMAGEM,
 )
 from src.ocr.extractor import numero_linhas_padrao_para_imagem, processar_imagem
-from src.utils.elenco import analisar_elenco, construir_contexto, imprimir_resumo
+from src.utils.elenco import analisar_elenco, construir_contexto, imprimir_resumo, validar_elenco
 from src.utils.export import exportar_csv
 from src.utils.postprocess import (
     salvar_json,
@@ -23,7 +25,7 @@ from src.utils.postprocess import (
     validar_dados_tratados,
     verificar_ordem_ranking,
 )
-from src.utils.review import aplicar_correcoes_raid, correcoes_da_raid
+from src.utils.review import aplicar_correcoes_raid, correcoes_da_raid, correcoes_nao_aplicadas
 
 
 def parse_args() -> argparse.Namespace:
@@ -33,17 +35,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--raid", required=True, type=int, help="Número oficial da raid, ex.: 133")
     parser.add_argument("--ended-at", required=True, help="Data de encerramento no formato AAAA-MM-DD")
     parser.add_argument("--source", choices=["official", "estimated"], default="official")
-    parser.add_argument("--images-dir", type=Path, default=Path("images"))
+    parser.add_argument(
+        "--images-dir", type=Path, default=DIR_IMAGENS_RAID,
+        help="Pasta com img1..img5 (padrão: assets/images)",
+    )
     parser.add_argument("--output-dir", type=Path, default=Path("output"))
     parser.add_argument("--force", action="store_true", help="Sobrescreve arquivos já existentes da mesma raid")
-    parser.add_argument(
-        "--manter-ausente",
-        action="append",
-        default=[],
-        metavar="NOME",
-        help="Membro que não aparece no ranking mas continua na guilda (0/21). Repita para vários. "
-             "Sem isso, quem estava na raid anterior e some do ranking é classificado como 'saiu'.",
-    )
     return parser.parse_args()
 
 
@@ -75,7 +72,7 @@ def listar_imagens(pasta: Path) -> list[Path]:
 
     imagens = sorted(arquivos_imagem, key=numero_pagina)
     if not imagens:
-        raise ValueError("Nenhuma imagem encontrada na pasta images/")
+        raise ValueError(f"Nenhuma imagem encontrada em {pasta}")
     if len(imagens) > MAXIMO_IMAGENS:
         raise ValueError(f"Máximo de {MAXIMO_IMAGENS} imagens excedido.")
 
@@ -137,13 +134,19 @@ def main() -> int:
     else:
         print(f"Nenhuma correção revisada cadastrada para a Raid {args.raid}.")
 
-    # Elenco: o que sabemos da guilda ANTES de ler o ranking (raid anterior e histórico).
-    contexto = construir_contexto(args.raid, manter_ausentes=args.manter_ausente, dir_json=args.output_dir / "json")
+    # Elenco: NOMES_VALIDOS é a fonte da verdade. Antes de qualquer OCR, a lista
+    # escrita à mão é conferida (nome repetido, vírgula faltando, acima da capacidade).
+    erros_elenco = validar_elenco(NOMES_VALIDOS)
+    if erros_elenco:
+        print("[BLOQUEADO] NOMES_VALIDOS (src/config.py) tem problemas:")
+        for erro in erros_elenco:
+            print(f"  - {erro}")
+        return 2
+
+    contexto = construir_contexto(args.raid, dir_json=args.output_dir / "json")
+    print(f"Elenco declarado em NOMES_VALIDOS: {len(contexto.roster_atual)} membro(s).")
     if contexto.fonte_elenco == "historico":
-        print(
-            f"Elenco anterior: Raid {contexto.raid_anterior} ({len(contexto.roster_anterior)} membros); "
-            f"{len(contexto.nomes_historicos)} nome(s) mais antigo(s) no histórico para detectar retornantes."
-        )
+        print(f"Elenco anterior para comparação: Raid {contexto.raid_anterior} ({len(contexto.roster_anterior)} membros).")
     for aviso in contexto.avisos:
         print(f"[AVISO] {aviso}")
 
@@ -182,7 +185,7 @@ def main() -> int:
     }
 
     print("-" * 70)
-    print("ELENCO (permanecem / saíram / novos / retornantes)")
+    print("ELENCO (o que a automação reconheceu ao comparar NOMES_VALIDOS com a raid anterior)")
     analise = analisar_elenco(registros_revisados, contexto)
     imprimir_resumo(analise.elenco)
 
@@ -190,6 +193,11 @@ def main() -> int:
     erros = validar_dados_tratados(dados_tratados, roster=analise.roster)
     erros.extend(verificar_ordem_ranking(analise.registros))
     erros.extend(analise.erros)
+    for imagem, linha in correcoes_nao_aplicadas(todos_dados, args.raid):
+        erros.append(
+            f"Correção cadastrada para ({imagem!r}, linha {linha}) não encontrou nenhuma linha lida na Raid {args.raid}. "
+            "Confira o nome da imagem e o número da linha dentro dela."
+        )
 
     exportar_csv(
         dados_tratados["membros"],
@@ -220,8 +228,7 @@ def main() -> int:
             "saidos": [item["nome"] for item in analise.elenco["saidos"]],
             "novos": [item["nome"] for item in analise.elenco["novos"]],
             "retornantes": [item["nome"] for item in analise.elenco["retornantes"]],
-            "mantidosAusentes": analise.elenco["mantidosAusentes"],
-            "sugestoes": analise.elenco["sugestoes"],
+            "ausentes": analise.elenco["ausentes"],
             "avisos": analise.elenco["avisos"],
         },
         "erros": erros,

@@ -1,582 +1,577 @@
 {
   "raid": {
-    "number": 144,
-    "endedAt": "2026-11-18",
+    "number": 145,
+    "endedAt": "2026-12-02",
     "source": "official",
-    "generatedAt": "2026-11-22T02:03:11"
+    "generatedAt": "2026-12-04T19:47:57"
   },
   "resumo": {
     "guilda": "Avalon",
-    "raidNumber": 144,
-    "endedAt": "2026-11-18",
+    "raidNumber": 145,
+    "endedAt": "2026-12-02",
     "source": "official",
-    "gerado_em": "2026-11-22T02:03:11",
-    "generatedAt": "2026-11-22T02:03:11",
+    "gerado_em": "2026-12-04T19:47:57",
+    "generatedAt": "2026-12-04T19:47:57",
     "capacidade_guilda": 30,
-    "membros_cadastrados": 28,
-    "vagas_estimadas": 2,
-    "participantes": 28,
+    "membros_cadastrados": 30,
+    "vagas_estimadas": 0,
+    "participantes": 30,
     "ausentes": 0,
     "registros_revisar": 0,
-    "duplicados_detectados": 2,
+    "duplicados_detectados": 0,
     "duplicados_conflitantes": 0,
-    "dano_total_guilda": 122214654495
+    "dano_total_guilda": 140143172989
   },
   "membros": [
     {
-      "imagem_origem": "img1.jpg",
+      "imagem_origem": "Img1.jpg",
       "linha": 1,
-      "nome": "Cley",
-      "frequencia": "21/21",
-      "dano": 7767623162,
-      "status": "",
-      "status_participacao": "completo"
-    },
-    {
-      "imagem_origem": "img1.jpg",
-      "linha": 2,
       "nome": "Hela",
       "frequencia": "21/21",
-      "dano": 7719129274,
+      "dano": 8094687241,
       "status": "",
       "status_participacao": "completo"
     },
     {
-      "imagem_origem": "img1.jpg",
+      "imagem_origem": "Img1.jpg",
+      "linha": 2,
+      "nome": "Cley",
+      "frequencia": "21/21",
+      "dano": 8074954385,
+      "status": "",
+      "status_participacao": "completo"
+    },
+    {
+      "imagem_origem": "Img1.jpg",
       "linha": 3,
-      "nome": "MJ馬McQueen",
+      "nome": "Krelian",
       "frequencia": "21/21",
-      "dano": 7571975213,
+      "dano": 8072508261,
       "status": "",
       "status_participacao": "completo"
     },
     {
-      "imagem_origem": "img1.jpg",
+      "imagem_origem": "Img1.jpg",
       "linha": 4,
-      "nome": "Gashak",
-      "frequencia": "21/21",
-      "dano": 6992839480,
-      "status": "",
-      "status_participacao": "completo"
-    },
-    {
-      "imagem_origem": "img1.jpg",
-      "linha": 5,
-      "nome": "Sr_Mendes",
-      "frequencia": "21/21",
-      "dano": 6924943924,
-      "status": "",
-      "status_participacao": "completo"
-    },
-    {
-      "imagem_origem": "img1.jpg",
-      "linha": 6,
       "nome": "ヴァルディネイ",
       "frequencia": "21/21",
-      "dano": 6905232448,
+      "dano": 7627600522,
       "status": "",
       "status_participacao": "completo"
     },
     {
-      "imagem_origem": "img2.jpg",
-      "linha": 1,
-      "nome": "Leon",
+      "imagem_origem": "Img1.jpg",
+      "linha": 5,
+      "nome": "Dennis",
       "frequencia": "21/21",
-      "dano": 6875842055,
+      "dano": 7411723256,
       "status": "",
       "status_participacao": "completo"
     },
     {
-      "imagem_origem": "img2.jpg",
-      "linha": 2,
-      "nome": "Krelian",
-      "frequencia": "18/21",
-      "dano": 6663525977,
+      "imagem_origem": "Img1.jpg",
+      "linha": 6,
+      "nome": "Adotadoss",
+      "frequencia": "21/21",
+      "dano": 7380068074,
       "status": "",
-      "status_participacao": "participou_bem"
+      "status_participacao": "completo"
     },
     {
-      "imagem_origem": "img2.jpg",
+      "imagem_origem": "Img2.jpg",
+      "linha": 1,
+      "nome": "Gashak",
+      "frequencia": "21/21",
+      "dano": 7362509290,
+      "status": "",
+      "status_participacao": "completo"
+    },
+    {
+      "imagem_origem": "Img2.jpg",
+      "linha": 2,
+      "nome": "Sr_Mendes",
+      "frequencia": "21/21",
+      "dano": 7238088789,
+      "status": "",
+      "status_participacao": "completo"
+    },
+    {
+      "imagem_origem": "Img2.jpg",
       "linha": 3,
       "nome": "Lux",
       "frequencia": "21/21",
-      "dano": 6645907780,
+      "dano": 7224581236,
       "status": "",
       "status_participacao": "completo"
     },
     {
-      "imagem_origem": "img2.jpg",
+      "imagem_origem": "Img2.jpg",
       "linha": 4,
+      "nome": "Leon",
+      "frequencia": "21/21",
+      "dano": 7064675496,
+      "status": "",
+      "status_participacao": "completo"
+    },
+    {
+      "imagem_origem": "Img2.jpg",
+      "linha": 5,
       "nome": "Kanao",
       "frequencia": "21/21",
-      "dano": 6270387697,
+      "dano": 6875591201,
       "status": "",
       "status_participacao": "completo"
     },
     {
-      "imagem_origem": "img2.jpg",
-      "linha": 5,
-      "nome": "Aurora",
-      "frequencia": "21/21",
-      "dano": 6085082765,
-      "status": "",
-      "status_participacao": "completo"
-    },
-    {
-      "imagem_origem": "img2.jpg",
+      "imagem_origem": "Img2.jpg",
       "linha": 6,
-      "nome": "Dennis",
-      "frequencia": "18/21",
-      "dano": 6051682355,
-      "status": "",
-      "status_participacao": "participou_bem"
-    },
-    {
-      "imagem_origem": "img3.jpg",
-      "linha": 1,
       "nome": "KAELINA",
       "frequencia": "21/21",
-      "dano": 5989210005,
-      "status": "novo_membro",
+      "dano": 6265471543,
+      "status": "",
       "status_participacao": "completo"
     },
     {
-      "imagem_origem": "img3.jpg",
-      "linha": 2,
-      "nome": "Ramigam",
-      "frequencia": "20/21",
-      "dano": 4936199689,
+      "imagem_origem": "Img3.jpg",
+      "linha": 1,
+      "nome": "Aurora",
+      "frequencia": "21/21",
+      "dano": 6236798747,
       "status": "",
-      "status_participacao": "participou_bem"
+      "status_participacao": "completo"
     },
     {
-      "imagem_origem": "img3.jpg",
-      "linha": 3,
+      "imagem_origem": "Img3.jpg",
+      "linha": 2,
       "nome": "Capibara",
       "frequencia": "15/21",
-      "dano": 4291378096,
+      "dano": 4672673711,
       "status": "",
       "status_participacao": "participou_bem"
     },
     {
-      "imagem_origem": "img3.jpg",
+      "imagem_origem": "Img3.jpg",
+      "linha": 3,
+      "nome": "SirAudino",
+      "frequencia": "15/21",
+      "dano": 4445988842,
+      "status": "",
+      "status_participacao": "participou_bem"
+    },
+    {
+      "imagem_origem": "Img3.jpg",
       "linha": 4,
       "nome": "カミナリ",
       "frequencia": "21/21",
-      "dano": 4061942061,
+      "dano": 4240011161,
       "status": "",
       "status_participacao": "completo"
     },
     {
-      "imagem_origem": "img3.jpg",
+      "imagem_origem": "Img3.jpg",
       "linha": 5,
-      "nome": "SirAudino",
-      "frequencia": "15/21",
-      "dano": 3952650168,
+      "nome": "Ramigam",
+      "frequencia": "16/21",
+      "dano": 4193814072,
       "status": "",
       "status_participacao": "participou_bem"
     },
     {
-      "imagem_origem": "img3.jpg",
+      "imagem_origem": "Img3.jpg",
       "linha": 6,
-      "nome": "tang",
-      "frequencia": "15/21",
-      "dano": 2947948857,
+      "nome": "Ino",
+      "frequencia": "18/21",
+      "dano": 3914928167,
       "status": "",
       "status_participacao": "participou_bem"
     },
     {
-      "imagem_origem": "img4.jpg",
+      "imagem_origem": "Img4.jpg",
       "linha": 1,
-      "nome": "Ino",
-      "frequencia": "12/21",
-      "dano": 2573152283,
+      "nome": "Dark123",
+      "frequencia": "21/21",
+      "dano": 3878340433,
       "status": "",
-      "status_participacao": "baixa_participacao"
+      "status_participacao": "completo"
     },
     {
-      "imagem_origem": "img4.jpg",
+      "imagem_origem": "Img4.jpg",
       "linha": 2,
       "nome": "Cosmos",
-      "frequencia": "12/21",
-      "dano": 2363272413,
-      "status": "",
-      "status_participacao": "baixa_participacao"
-    },
-    {
-      "imagem_origem": "img4.jpg",
-      "linha": 3,
-      "nome": "kia",
-      "frequencia": "18/21",
-      "dano": 2271815400,
-      "status": "",
-      "status_participacao": "participou_bem"
-    },
-    {
-      "imagem_origem": "img4.jpg",
-      "linha": 4,
-      "nome": "Ger",
-      "frequencia": "8/21",
-      "dano": 2031252867,
-      "status": "",
-      "status_participacao": "baixa_participacao"
-    },
-    {
-      "imagem_origem": "img4.jpg",
-      "linha": 5,
-      "nome": "math",
-      "frequencia": "9/21",
-      "dano": 1895245363,
-      "status": "",
-      "status_participacao": "baixa_participacao"
-    },
-    {
-      "imagem_origem": "img4.jpg",
-      "linha": 6,
-      "nome": "PeSH",
-      "frequencia": "12/21",
-      "dano": 1401902736,
-      "status": "",
-      "status_participacao": "baixa_participacao"
-    },
-    {
-      "imagem_origem": "img5.jpg",
-      "linha": 3,
-      "nome": "utiago",
-      "frequencia": "3/21",
-      "dano": 514984031,
-      "status": "",
-      "status_participacao": "quase_ausente"
-    },
-    {
-      "imagem_origem": "img5.jpg",
-      "linha": 4,
-      "nome": "pato_loko",
       "frequencia": "15/21",
-      "dano": 248014445,
+      "dano": 3499942955,
       "status": "",
       "status_participacao": "participou_bem"
     },
     {
-      "imagem_origem": "img5.jpg",
+      "imagem_origem": "Img4.jpg",
+      "linha": 3,
+      "nome": "math",
+      "frequencia": "15/21",
+      "dano": 3241159445,
+      "status": "",
+      "status_participacao": "participou_bem"
+    },
+    {
+      "imagem_origem": "Img4.jpg",
+      "linha": 4,
+      "nome": "tang",
+      "frequencia": "13/21",
+      "dano": 2836756623,
+      "status": "",
+      "status_participacao": "baixa_participacao"
+    },
+    {
+      "imagem_origem": "Img4.jpg",
       "linha": 5,
       "nome": "Carlinhozz",
-      "frequencia": "1/21",
-      "dano": 213835165,
+      "frequencia": "15/21",
+      "dano": 2789333521,
+      "status": "",
+      "status_participacao": "participou_bem"
+    },
+    {
+      "imagem_origem": "Img4.jpg",
+      "linha": 6,
+      "nome": "kia",
+      "frequencia": "18/21",
+      "dano": 2638212927,
+      "status": "",
+      "status_participacao": "participou_bem"
+    },
+    {
+      "imagem_origem": "Img5.jpg",
+      "linha": 1,
+      "nome": "Ger",
+      "frequencia": "6/21",
+      "dano": 1715142598,
       "status": "",
       "status_participacao": "quase_ausente"
     },
     {
-      "imagem_origem": "img5.jpg",
-      "linha": 6,
-      "nome": "DuckDolnad",
-      "frequencia": "21/21",
-      "dano": 47678786,
-      "status": "novo_membro",
-      "status_participacao": "completo"
-    }
-  ],
-  "duplicados": [
-    {
-      "imagem_origem": "img5.jpg",
-      "linha": 1,
-      "nome": "math",
-      "frequencia": "9/21",
-      "dano": 1895245363,
-      "status": "duplicado",
-      "status_participacao": "baixa_participacao",
-      "conflitante": false
+      "imagem_origem": "Img5.jpg",
+      "linha": 2,
+      "nome": "icaro",
+      "frequencia": "3/21",
+      "dano": 1182036210,
+      "status": "",
+      "status_participacao": "quase_ausente"
     },
     {
-      "imagem_origem": "img5.jpg",
-      "linha": 2,
+      "imagem_origem": "Img5.jpg",
+      "linha": 3,
+      "nome": "爱ZERO",
+      "frequencia": "3/21",
+      "dano": 664158842,
+      "status": "nome_corrigido",
+      "status_participacao": "quase_ausente"
+    },
+    {
+      "imagem_origem": "Img5.jpg",
+      "linha": 4,
+      "nome": "utiago",
+      "frequencia": "3/21",
+      "dano": 531037662,
+      "status": "",
+      "status_participacao": "quase_ausente"
+    },
+    {
+      "imagem_origem": "Img5.jpg",
+      "linha": 5,
       "nome": "PeSH",
-      "frequencia": "12/21",
-      "dano": 1401902736,
-      "status": "duplicado",
-      "status_participacao": "baixa_participacao",
-      "conflitante": false
+      "frequencia": "5/21",
+      "dano": 520008189,
+      "status": "",
+      "status_participacao": "quase_ausente"
+    },
+    {
+      "imagem_origem": "Img5.jpg",
+      "linha": 6,
+      "nome": "pato_loko",
+      "frequencia": "15/21",
+      "dano": 250369590,
+      "status": "",
+      "status_participacao": "participou_bem"
     }
   ],
+  "duplicados": [],
   "pendentes_revisao": [],
   "raw_normalizado": [
     {
-      "imagem_origem": "img1.jpg",
+      "imagem_origem": "Img1.jpg",
       "linha": 1,
-      "nome": "Cley",
-      "frequencia": "21/21",
-      "dano": 7767623162,
-      "status": "",
-      "status_participacao": "completo"
-    },
-    {
-      "imagem_origem": "img1.jpg",
-      "linha": 2,
       "nome": "Hela",
       "frequencia": "21/21",
-      "dano": 7719129274,
+      "dano": 8094687241,
       "status": "",
       "status_participacao": "completo"
     },
     {
-      "imagem_origem": "img1.jpg",
+      "imagem_origem": "Img1.jpg",
+      "linha": 2,
+      "nome": "Cley",
+      "frequencia": "21/21",
+      "dano": 8074954385,
+      "status": "",
+      "status_participacao": "completo"
+    },
+    {
+      "imagem_origem": "Img1.jpg",
       "linha": 3,
-      "nome": "MJ馬McQueen",
+      "nome": "Krelian",
       "frequencia": "21/21",
-      "dano": 7571975213,
+      "dano": 8072508261,
       "status": "",
       "status_participacao": "completo"
     },
     {
-      "imagem_origem": "img1.jpg",
+      "imagem_origem": "Img1.jpg",
       "linha": 4,
-      "nome": "Gashak",
-      "frequencia": "21/21",
-      "dano": 6992839480,
-      "status": "",
-      "status_participacao": "completo"
-    },
-    {
-      "imagem_origem": "img1.jpg",
-      "linha": 5,
-      "nome": "Sr_Mendes",
-      "frequencia": "21/21",
-      "dano": 6924943924,
-      "status": "",
-      "status_participacao": "completo"
-    },
-    {
-      "imagem_origem": "img1.jpg",
-      "linha": 6,
       "nome": "ヴァルディネイ",
       "frequencia": "21/21",
-      "dano": 6905232448,
+      "dano": 7627600522,
       "status": "",
       "status_participacao": "completo"
     },
     {
-      "imagem_origem": "img2.jpg",
-      "linha": 1,
-      "nome": "Leon",
+      "imagem_origem": "Img1.jpg",
+      "linha": 5,
+      "nome": "Dennis",
       "frequencia": "21/21",
-      "dano": 6875842055,
+      "dano": 7411723256,
       "status": "",
       "status_participacao": "completo"
     },
     {
-      "imagem_origem": "img2.jpg",
-      "linha": 2,
-      "nome": "Krelian",
-      "frequencia": "18/21",
-      "dano": 6663525977,
+      "imagem_origem": "Img1.jpg",
+      "linha": 6,
+      "nome": "Adotadoss",
+      "frequencia": "21/21",
+      "dano": 7380068074,
       "status": "",
-      "status_participacao": "participou_bem"
+      "status_participacao": "completo"
     },
     {
-      "imagem_origem": "img2.jpg",
+      "imagem_origem": "Img2.jpg",
+      "linha": 1,
+      "nome": "Gashak",
+      "frequencia": "21/21",
+      "dano": 7362509290,
+      "status": "",
+      "status_participacao": "completo"
+    },
+    {
+      "imagem_origem": "Img2.jpg",
+      "linha": 2,
+      "nome": "Sr_Mendes",
+      "frequencia": "21/21",
+      "dano": 7238088789,
+      "status": "",
+      "status_participacao": "completo"
+    },
+    {
+      "imagem_origem": "Img2.jpg",
       "linha": 3,
       "nome": "Lux",
       "frequencia": "21/21",
-      "dano": 6645907780,
+      "dano": 7224581236,
       "status": "",
       "status_participacao": "completo"
     },
     {
-      "imagem_origem": "img2.jpg",
+      "imagem_origem": "Img2.jpg",
       "linha": 4,
+      "nome": "Leon",
+      "frequencia": "21/21",
+      "dano": 7064675496,
+      "status": "",
+      "status_participacao": "completo"
+    },
+    {
+      "imagem_origem": "Img2.jpg",
+      "linha": 5,
       "nome": "Kanao",
       "frequencia": "21/21",
-      "dano": 6270387697,
+      "dano": 6875591201,
       "status": "",
       "status_participacao": "completo"
     },
     {
-      "imagem_origem": "img2.jpg",
-      "linha": 5,
-      "nome": "Aurora",
-      "frequencia": "21/21",
-      "dano": 6085082765,
-      "status": "",
-      "status_participacao": "completo"
-    },
-    {
-      "imagem_origem": "img2.jpg",
+      "imagem_origem": "Img2.jpg",
       "linha": 6,
-      "nome": "Dennis",
-      "frequencia": "18/21",
-      "dano": 6051682355,
-      "status": "",
-      "status_participacao": "participou_bem"
-    },
-    {
-      "imagem_origem": "img3.jpg",
-      "linha": 1,
       "nome": "KAELINA",
       "frequencia": "21/21",
-      "dano": 5989210005,
-      "status": "novo_membro",
+      "dano": 6265471543,
+      "status": "",
       "status_participacao": "completo"
     },
     {
-      "imagem_origem": "img3.jpg",
-      "linha": 2,
-      "nome": "Ramigam",
-      "frequencia": "20/21",
-      "dano": 4936199689,
+      "imagem_origem": "Img3.jpg",
+      "linha": 1,
+      "nome": "Aurora",
+      "frequencia": "21/21",
+      "dano": 6236798747,
       "status": "",
-      "status_participacao": "participou_bem"
+      "status_participacao": "completo"
     },
     {
-      "imagem_origem": "img3.jpg",
-      "linha": 3,
+      "imagem_origem": "Img3.jpg",
+      "linha": 2,
       "nome": "Capibara",
       "frequencia": "15/21",
-      "dano": 4291378096,
+      "dano": 4672673711,
       "status": "",
       "status_participacao": "participou_bem"
     },
     {
-      "imagem_origem": "img3.jpg",
+      "imagem_origem": "Img3.jpg",
+      "linha": 3,
+      "nome": "SirAudino",
+      "frequencia": "15/21",
+      "dano": 4445988842,
+      "status": "",
+      "status_participacao": "participou_bem"
+    },
+    {
+      "imagem_origem": "Img3.jpg",
       "linha": 4,
       "nome": "カミナリ",
       "frequencia": "21/21",
-      "dano": 4061942061,
+      "dano": 4240011161,
       "status": "",
       "status_participacao": "completo"
     },
     {
-      "imagem_origem": "img3.jpg",
+      "imagem_origem": "Img3.jpg",
       "linha": 5,
-      "nome": "SirAudino",
-      "frequencia": "15/21",
-      "dano": 3952650168,
+      "nome": "Ramigam",
+      "frequencia": "16/21",
+      "dano": 4193814072,
       "status": "",
       "status_participacao": "participou_bem"
     },
     {
-      "imagem_origem": "img3.jpg",
+      "imagem_origem": "Img3.jpg",
       "linha": 6,
-      "nome": "tang",
-      "frequencia": "15/21",
-      "dano": 2947948857,
+      "nome": "Ino",
+      "frequencia": "18/21",
+      "dano": 3914928167,
       "status": "",
       "status_participacao": "participou_bem"
     },
     {
-      "imagem_origem": "img4.jpg",
+      "imagem_origem": "Img4.jpg",
       "linha": 1,
-      "nome": "Ino",
-      "frequencia": "12/21",
-      "dano": 2573152283,
+      "nome": "Dark123",
+      "frequencia": "21/21",
+      "dano": 3878340433,
       "status": "",
-      "status_participacao": "baixa_participacao"
+      "status_participacao": "completo"
     },
     {
-      "imagem_origem": "img4.jpg",
+      "imagem_origem": "Img4.jpg",
       "linha": 2,
       "nome": "Cosmos",
-      "frequencia": "12/21",
-      "dano": 2363272413,
-      "status": "",
-      "status_participacao": "baixa_participacao"
-    },
-    {
-      "imagem_origem": "img4.jpg",
-      "linha": 3,
-      "nome": "kia",
-      "frequencia": "18/21",
-      "dano": 2271815400,
-      "status": "",
-      "status_participacao": "participou_bem"
-    },
-    {
-      "imagem_origem": "img4.jpg",
-      "linha": 4,
-      "nome": "Ger",
-      "frequencia": "8/21",
-      "dano": 2031252867,
-      "status": "",
-      "status_participacao": "baixa_participacao"
-    },
-    {
-      "imagem_origem": "img4.jpg",
-      "linha": 5,
-      "nome": "math",
-      "frequencia": "9/21",
-      "dano": 1895245363,
-      "status": "",
-      "status_participacao": "baixa_participacao"
-    },
-    {
-      "imagem_origem": "img4.jpg",
-      "linha": 6,
-      "nome": "PeSH",
-      "frequencia": "12/21",
-      "dano": 1401902736,
-      "status": "",
-      "status_participacao": "baixa_participacao"
-    },
-    {
-      "imagem_origem": "img5.jpg",
-      "linha": 1,
-      "nome": "math",
-      "frequencia": "9/21",
-      "dano": 1895245363,
-      "status": "duplicado",
-      "status_participacao": "baixa_participacao",
-      "conflitante": false
-    },
-    {
-      "imagem_origem": "img5.jpg",
-      "linha": 2,
-      "nome": "PeSH",
-      "frequencia": "12/21",
-      "dano": 1401902736,
-      "status": "duplicado",
-      "status_participacao": "baixa_participacao",
-      "conflitante": false
-    },
-    {
-      "imagem_origem": "img5.jpg",
-      "linha": 3,
-      "nome": "utiago",
-      "frequencia": "3/21",
-      "dano": 514984031,
-      "status": "",
-      "status_participacao": "quase_ausente"
-    },
-    {
-      "imagem_origem": "img5.jpg",
-      "linha": 4,
-      "nome": "pato_loko",
       "frequencia": "15/21",
-      "dano": 248014445,
+      "dano": 3499942955,
       "status": "",
       "status_participacao": "participou_bem"
     },
     {
-      "imagem_origem": "img5.jpg",
+      "imagem_origem": "Img4.jpg",
+      "linha": 3,
+      "nome": "math",
+      "frequencia": "15/21",
+      "dano": 3241159445,
+      "status": "",
+      "status_participacao": "participou_bem"
+    },
+    {
+      "imagem_origem": "Img4.jpg",
+      "linha": 4,
+      "nome": "tang",
+      "frequencia": "13/21",
+      "dano": 2836756623,
+      "status": "",
+      "status_participacao": "baixa_participacao"
+    },
+    {
+      "imagem_origem": "Img4.jpg",
       "linha": 5,
       "nome": "Carlinhozz",
-      "frequencia": "1/21",
-      "dano": 213835165,
+      "frequencia": "15/21",
+      "dano": 2789333521,
+      "status": "",
+      "status_participacao": "participou_bem"
+    },
+    {
+      "imagem_origem": "Img4.jpg",
+      "linha": 6,
+      "nome": "kia",
+      "frequencia": "18/21",
+      "dano": 2638212927,
+      "status": "",
+      "status_participacao": "participou_bem"
+    },
+    {
+      "imagem_origem": "Img5.jpg",
+      "linha": 1,
+      "nome": "Ger",
+      "frequencia": "6/21",
+      "dano": 1715142598,
       "status": "",
       "status_participacao": "quase_ausente"
     },
     {
-      "imagem_origem": "img5.jpg",
+      "imagem_origem": "Img5.jpg",
+      "linha": 2,
+      "nome": "icaro",
+      "frequencia": "3/21",
+      "dano": 1182036210,
+      "status": "",
+      "status_participacao": "quase_ausente"
+    },
+    {
+      "imagem_origem": "Img5.jpg",
+      "linha": 3,
+      "nome": "爱ZERO",
+      "frequencia": "3/21",
+      "dano": 664158842,
+      "status": "nome_corrigido",
+      "status_participacao": "quase_ausente"
+    },
+    {
+      "imagem_origem": "Img5.jpg",
+      "linha": 4,
+      "nome": "utiago",
+      "frequencia": "3/21",
+      "dano": 531037662,
+      "status": "",
+      "status_participacao": "quase_ausente"
+    },
+    {
+      "imagem_origem": "Img5.jpg",
+      "linha": 5,
+      "nome": "PeSH",
+      "frequencia": "5/21",
+      "dano": 520008189,
+      "status": "",
+      "status_participacao": "quase_ausente"
+    },
+    {
+      "imagem_origem": "Img5.jpg",
       "linha": 6,
-      "nome": "DuckDolnad",
-      "frequencia": "21/21",
-      "dano": 47678786,
-      "status": "novo_membro",
-      "status_participacao": "completo"
+      "nome": "pato_loko",
+      "frequencia": "15/21",
+      "dano": 250369590,
+      "status": "",
+      "status_participacao": "participou_bem"
     }
   ],
   "elenco": {
-    "esquema": 1,
-    "raid": 144,
-    "raidAnterior": 143,
+    "esquema": 2,
+    "raid": 145,
+    "raidAnterior": 144,
     "fonteElenco": "historico",
     "fontesHistorico": {
       "134": "output/json/raid_134.json",
@@ -588,307 +583,316 @@
       "140": "output/json/raid_140.json",
       "141": "output/json/raid_141.json",
       "142": "output/json/raid_142.json",
-      "143": "output/json/raid_143.json"
+      "143": "output/json/raid_143.json",
+      "144": "output/json/raid_144.json"
     },
     "contagens": {
-      "atuais": 28,
+      "atuais": 30,
       "permanecem": 26,
-      "saidos": 1,
-      "novos": 2,
+      "saidos": 2,
+      "novos": 4,
       "retornantes": 0,
-      "mantidosAusentes": 0
+      "ausentes": 0
     },
     "atuais": [
-      "Cley",
       "Hela",
-      "MJ馬McQueen",
+      "Cley",
+      "Krelian",
+      "ヴァルディネイ",
+      "Dennis",
+      "Adotadoss",
       "Gashak",
       "Sr_Mendes",
-      "ヴァルディネイ",
-      "Leon",
-      "Krelian",
       "Lux",
+      "Leon",
       "Kanao",
-      "Aurora",
-      "Dennis",
       "KAELINA",
-      "Ramigam",
+      "Aurora",
       "Capibara",
-      "カミナリ",
       "SirAudino",
-      "tang",
+      "カミナリ",
+      "Ramigam",
       "Ino",
+      "Dark123",
       "Cosmos",
+      "math",
+      "tang",
+      "Carlinhozz",
       "kia",
       "Ger",
-      "math",
-      "PeSH",
+      "icaro",
+      "爱ZERO",
       "utiago",
-      "pato_loko",
-      "Carlinhozz",
-      "DuckDolnad"
+      "PeSH",
+      "pato_loko"
     ],
     "permanecem": [
       {
-        "nome": "Cley",
+        "nome": "Hela",
         "posicao": 1,
         "frequencia": "21/21",
-        "dano": 7767623162,
-        "imagem": "img1.jpg",
+        "dano": 8094687241,
+        "imagem": "Img1.jpg",
         "linha": 1
       },
       {
-        "nome": "Hela",
+        "nome": "Cley",
         "posicao": 2,
         "frequencia": "21/21",
-        "dano": 7719129274,
-        "imagem": "img1.jpg",
+        "dano": 8074954385,
+        "imagem": "Img1.jpg",
         "linha": 2
       },
       {
-        "nome": "MJ馬McQueen",
+        "nome": "Krelian",
         "posicao": 3,
         "frequencia": "21/21",
-        "dano": 7571975213,
-        "imagem": "img1.jpg",
+        "dano": 8072508261,
+        "imagem": "Img1.jpg",
         "linha": 3
       },
       {
-        "nome": "Gashak",
+        "nome": "ヴァルディネイ",
         "posicao": 4,
         "frequencia": "21/21",
-        "dano": 6992839480,
-        "imagem": "img1.jpg",
+        "dano": 7627600522,
+        "imagem": "Img1.jpg",
         "linha": 4
       },
       {
-        "nome": "Sr_Mendes",
+        "nome": "Dennis",
         "posicao": 5,
         "frequencia": "21/21",
-        "dano": 6924943924,
-        "imagem": "img1.jpg",
+        "dano": 7411723256,
+        "imagem": "Img1.jpg",
         "linha": 5
       },
       {
-        "nome": "ヴァルディネイ",
-        "posicao": 6,
-        "frequencia": "21/21",
-        "dano": 6905232448,
-        "imagem": "img1.jpg",
-        "linha": 6
-      },
-      {
-        "nome": "Leon",
+        "nome": "Gashak",
         "posicao": 7,
         "frequencia": "21/21",
-        "dano": 6875842055,
-        "imagem": "img2.jpg",
+        "dano": 7362509290,
+        "imagem": "Img2.jpg",
         "linha": 1
       },
       {
-        "nome": "Krelian",
+        "nome": "Sr_Mendes",
         "posicao": 8,
-        "frequencia": "18/21",
-        "dano": 6663525977,
-        "imagem": "img2.jpg",
+        "frequencia": "21/21",
+        "dano": 7238088789,
+        "imagem": "Img2.jpg",
         "linha": 2
       },
       {
         "nome": "Lux",
         "posicao": 9,
         "frequencia": "21/21",
-        "dano": 6645907780,
-        "imagem": "img2.jpg",
+        "dano": 7224581236,
+        "imagem": "Img2.jpg",
         "linha": 3
       },
       {
-        "nome": "Kanao",
+        "nome": "Leon",
         "posicao": 10,
         "frequencia": "21/21",
-        "dano": 6270387697,
-        "imagem": "img2.jpg",
+        "dano": 7064675496,
+        "imagem": "Img2.jpg",
         "linha": 4
       },
       {
-        "nome": "Aurora",
+        "nome": "Kanao",
         "posicao": 11,
         "frequencia": "21/21",
-        "dano": 6085082765,
-        "imagem": "img2.jpg",
+        "dano": 6875591201,
+        "imagem": "Img2.jpg",
         "linha": 5
       },
       {
-        "nome": "Dennis",
+        "nome": "KAELINA",
         "posicao": 12,
-        "frequencia": "18/21",
-        "dano": 6051682355,
-        "imagem": "img2.jpg",
+        "frequencia": "21/21",
+        "dano": 6265471543,
+        "imagem": "Img2.jpg",
         "linha": 6
       },
       {
-        "nome": "Ramigam",
-        "posicao": 14,
-        "frequencia": "20/21",
-        "dano": 4936199689,
-        "imagem": "img3.jpg",
-        "linha": 2
+        "nome": "Aurora",
+        "posicao": 13,
+        "frequencia": "21/21",
+        "dano": 6236798747,
+        "imagem": "Img3.jpg",
+        "linha": 1
       },
       {
         "nome": "Capibara",
+        "posicao": 14,
+        "frequencia": "15/21",
+        "dano": 4672673711,
+        "imagem": "Img3.jpg",
+        "linha": 2
+      },
+      {
+        "nome": "SirAudino",
         "posicao": 15,
         "frequencia": "15/21",
-        "dano": 4291378096,
-        "imagem": "img3.jpg",
+        "dano": 4445988842,
+        "imagem": "Img3.jpg",
         "linha": 3
       },
       {
         "nome": "カミナリ",
         "posicao": 16,
         "frequencia": "21/21",
-        "dano": 4061942061,
-        "imagem": "img3.jpg",
+        "dano": 4240011161,
+        "imagem": "Img3.jpg",
         "linha": 4
       },
       {
-        "nome": "SirAudino",
+        "nome": "Ramigam",
         "posicao": 17,
-        "frequencia": "15/21",
-        "dano": 3952650168,
-        "imagem": "img3.jpg",
+        "frequencia": "16/21",
+        "dano": 4193814072,
+        "imagem": "Img3.jpg",
         "linha": 5
       },
       {
-        "nome": "tang",
-        "posicao": 18,
-        "frequencia": "15/21",
-        "dano": 2947948857,
-        "imagem": "img3.jpg",
-        "linha": 6
-      },
-      {
         "nome": "Ino",
-        "posicao": 19,
-        "frequencia": "12/21",
-        "dano": 2573152283,
-        "imagem": "img4.jpg",
-        "linha": 1
+        "posicao": 18,
+        "frequencia": "18/21",
+        "dano": 3914928167,
+        "imagem": "Img3.jpg",
+        "linha": 6
       },
       {
         "nome": "Cosmos",
         "posicao": 20,
-        "frequencia": "12/21",
-        "dano": 2363272413,
-        "imagem": "img4.jpg",
+        "frequencia": "15/21",
+        "dano": 3499942955,
+        "imagem": "Img4.jpg",
         "linha": 2
       },
       {
-        "nome": "kia",
-        "posicao": 21,
-        "frequencia": "18/21",
-        "dano": 2271815400,
-        "imagem": "img4.jpg",
-        "linha": 3
-      },
-      {
-        "nome": "Ger",
-        "posicao": 22,
-        "frequencia": "8/21",
-        "dano": 2031252867,
-        "imagem": "img4.jpg",
-        "linha": 4
-      },
-      {
         "nome": "math",
-        "posicao": 23,
-        "frequencia": "9/21",
-        "dano": 1895245363,
-        "imagem": "img4.jpg",
-        "linha": 5
-      },
-      {
-        "nome": "PeSH",
-        "posicao": 24,
-        "frequencia": "12/21",
-        "dano": 1401902736,
-        "imagem": "img4.jpg",
-        "linha": 6
-      },
-      {
-        "nome": "utiago",
-        "posicao": 25,
-        "frequencia": "3/21",
-        "dano": 514984031,
-        "imagem": "img5.jpg",
+        "posicao": 21,
+        "frequencia": "15/21",
+        "dano": 3241159445,
+        "imagem": "Img4.jpg",
         "linha": 3
       },
       {
-        "nome": "pato_loko",
-        "posicao": 26,
-        "frequencia": "15/21",
-        "dano": 248014445,
-        "imagem": "img5.jpg",
+        "nome": "tang",
+        "posicao": 22,
+        "frequencia": "13/21",
+        "dano": 2836756623,
+        "imagem": "Img4.jpg",
         "linha": 4
       },
       {
         "nome": "Carlinhozz",
-        "posicao": 27,
-        "frequencia": "1/21",
-        "dano": 213835165,
-        "imagem": "img5.jpg",
+        "posicao": 23,
+        "frequencia": "15/21",
+        "dano": 2789333521,
+        "imagem": "Img4.jpg",
         "linha": 5
+      },
+      {
+        "nome": "kia",
+        "posicao": 24,
+        "frequencia": "18/21",
+        "dano": 2638212927,
+        "imagem": "Img4.jpg",
+        "linha": 6
+      },
+      {
+        "nome": "Ger",
+        "posicao": 25,
+        "frequencia": "6/21",
+        "dano": 1715142598,
+        "imagem": "Img5.jpg",
+        "linha": 1
+      },
+      {
+        "nome": "utiago",
+        "posicao": 28,
+        "frequencia": "3/21",
+        "dano": 531037662,
+        "imagem": "Img5.jpg",
+        "linha": 4
+      },
+      {
+        "nome": "PeSH",
+        "posicao": 29,
+        "frequencia": "5/21",
+        "dano": 520008189,
+        "imagem": "Img5.jpg",
+        "linha": 5
+      },
+      {
+        "nome": "pato_loko",
+        "posicao": 30,
+        "frequencia": "15/21",
+        "dano": 250369590,
+        "imagem": "Img5.jpg",
+        "linha": 6
       }
     ],
     "saidos": [
       {
-        "nome": "Snowers",
-        "ultimaRaidComDano": 143,
-        "ultimoDano": 4802806748,
-        "ultimaFrequencia": "18/21",
-        "ausenciasConsecutivas": 1,
-        "ausenciasAnteriores": [
-          141
-        ],
-        "decisao": "saiu",
-        "inferido": false
+        "nome": "MJ馬McQueen",
+        "ultimaRaidComDano": 144,
+        "ultimoDano": 7571975213,
+        "ultimaFrequencia": "21/21"
+      },
+      {
+        "nome": "DuckDolnad",
+        "ultimaRaidComDano": 144,
+        "ultimoDano": 47678786,
+        "ultimaFrequencia": "21/21"
       }
     ],
     "novos": [
       {
-        "nome": "KAELINA",
-        "posicao": 13,
+        "nome": "Adotadoss",
+        "posicao": 6,
         "frequencia": "21/21",
-        "dano": 5989210005,
-        "imagem": "img3.jpg",
-        "linha": 1,
-        "leituraOcr": "KAELINA",
-        "votos": 6,
-        "leituras": 6,
-        "origem": "consenso_ocr",
-        "recorte": "output/revisao/raid_144/img3_linha01_nome.png",
-        "grafiaConfirmada": true
+        "dano": 7380068074,
+        "imagem": "Img1.jpg",
+        "linha": 6
       },
       {
-        "nome": "DuckDolnad",
-        "posicao": 28,
+        "nome": "Dark123",
+        "posicao": 19,
         "frequencia": "21/21",
-        "dano": 47678786,
-        "imagem": "img5.jpg",
-        "linha": 6,
-        "leituraOcr": "DuckDolnad",
-        "votos": 6,
-        "leituras": 6,
-        "origem": "consenso_ocr",
-        "recorte": "output/revisao/raid_144/img5_linha06_nome.png",
-        "grafiaConfirmada": true
+        "dano": 3878340433,
+        "imagem": "Img4.jpg",
+        "linha": 1
+      },
+      {
+        "nome": "icaro",
+        "posicao": 26,
+        "frequencia": "3/21",
+        "dano": 1182036210,
+        "imagem": "Img5.jpg",
+        "linha": 2
+      },
+      {
+        "nome": "爱ZERO",
+        "posicao": 27,
+        "frequencia": "3/21",
+        "dano": 664158842,
+        "imagem": "Img5.jpg",
+        "linha": 3
       }
     ],
     "retornantes": [],
-    "mantidosAusentes": [],
-    "sugestoes": [],
+    "ausentes": [],
     "avisos": [
-      "SAIU (confirmado): Snowers estava na Raid 143.",
-      "NOVO (grafia confirmada): KAELINA (posição 13, 21/21).",
-      "NOVO (grafia confirmada): DuckDolnad (posição 28, 21/21)."
+      "SAIU: MJ馬McQueen estava na Raid 144 e não está mais em NOMES_VALIDOS (última participação: 21/21, Raid 144).",
+      "SAIU: DuckDolnad estava na Raid 144 e não está mais em NOMES_VALIDOS (última participação: 21/21, Raid 144).",
+      "NOVO: Adotadoss está em NOMES_VALIDOS e nunca apareceu em raid anterior (posição 6, 21/21, dano 7.380.068.074).",
+      "NOVO: Dark123 está em NOMES_VALIDOS e nunca apareceu em raid anterior (posição 19, 21/21, dano 3.878.340.433).",
+      "NOVO: icaro está em NOMES_VALIDOS e nunca apareceu em raid anterior (posição 26, 3/21, dano 1.182.036.210).",
+      "NOVO: 爱ZERO está em NOMES_VALIDOS e nunca apareceu em raid anterior (posição 27, 3/21, dano 664.158.842)."
     ]
   }
 }

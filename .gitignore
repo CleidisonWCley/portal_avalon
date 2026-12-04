@@ -82,11 +82,11 @@ reports-local/
 # Screenshots brutos do OCR só devem ser ignorados por uma regra
 # específica após confirmar que não são necessários para auditoria.
 # Exemplo opcional, desativado por segurança:
-# ocr/guild-rank-ocr/images/
+# ocr/guild-rank-ocr/assets/images/
 
 # Screenshots brutos temporários utilizados pelo OCR
-ocr/guild-rank-ocr/images/*
-!ocr/guild-rank-ocr/images/.gitkeep
+ocr/guild-rank-ocr/assets/images/*
+!ocr/guild-rank-ocr/assets/images/.gitkeep
 
 # Saídas genéricas do OCR permanecem locais. Artefatos identificados por raid
 # são preservados para auditoria e promoção controlada.

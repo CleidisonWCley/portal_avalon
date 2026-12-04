@@ -180,9 +180,9 @@ Políticas importantes:
 
 1. confirmar que a raid terminou;
 2. obter screenshots completos e sem linhas cortadas;
-3. manter a sequência `img1` até `img5`, sem lacunas;
+3. colocar `img1` até `img5`, sem lacunas, em `ocr/guild-rank-ocr/assets/images/`;
 4. revisar entradas, saídas e mudanças de nick;
-5. atualizar `NOMES_VALIDOS` e `ALIASES_MEMBROS` quando necessário;
+5. deixar `NOMES_VALIDOS` com exatamente quem está na guilda nesta raid (entrou: acrescente; saiu: apague) e `ALIASES_MEMBROS` quando necessário; o código compara a lista com a raid anterior e informa no terminal quem saiu, quem é novo e quem retornou;
 6. informar número, data de encerramento e origem da coleta.
 
 As quatro primeiras imagens aceitam até sete linhas. `img5` é opcional e processa somente as posições 29 e 30.
@@ -209,7 +209,8 @@ Regras de blindagem:
 - correções são carregadas somente do bloco da raid informada;
 - aliases de um ou dois caracteres não participam do fuzzy matching;
 - arquivos existentes bloqueiam nova execução, salvo uso consciente de `--force`;
-- nomes desconhecidos, duplicidades, frequência inválida e dano suspeito geram pendência;
+- nome do ranking que não está em `NOMES_VALIDOS`, membro novo reconhecido só por semelhança, duplicidades, frequência inválida e dano suspeito geram pendência;
+- a lista `NOMES_VALIDOS` é conferida antes do OCR (nome repetido, vírgula faltando, acima da capacidade);
 - a promoção exige `status: validada` e zero registros pendentes.
 
 A Raid 133 usa 12 correções verificadas nos screenshots oficiais; as demais 16 linhas foram aceitas diretamente após normalização do OCR.
@@ -219,15 +220,10 @@ A Raid 133 usa 12 correções verificadas nos screenshots oficiais; as demais 16
 Na raiz do Portal:
 
 ```bash
-python tools/promote_raid_history.py \
-  --new-current ocr/guild-rank-ocr/output/json/raid_134.json \
-  --history web/data/raids/raid_history.json \
-  --published-current web/data/raids/raid_atual.json \
-  --published-previous web/data/raids/raid_anterior.json \
-  --report ocr/guild-rank-ocr/output/json/raid_134_relatorio.json
+python tools/promover_raid.py --raid 134
 ```
 
-A promoção bloqueia número ausente, raid repetida ou inferior, relatório inválido e pendências. Os três JSONs publicados são escritos de forma atômica.
+`promover_raid.py` simula a promoção numa cópia temporária, valida, confirma que as bases anteriores usadas na média foram preservadas e só então grava, com backup e restauração automática em caso de falha. A promoção bloqueia número ausente, raid repetida ou inferior, relatório inválido e pendências. Para ensaiar sem gravar: `--simular`.
 
 ### Validação
 

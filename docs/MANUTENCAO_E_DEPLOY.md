@@ -29,16 +29,16 @@ Antes de criar algo novo, pesquise se já existe implementação equivalente no 
 ### Novo membro
 
 1. editar `ocr/guild-rank-ocr/src/config.py`;
-2. adicionar nick a `NOMES_VALIDOS`;
-3. adicionar aliases quando necessário;
-4. executar o OCR da próxima raid;
+2. adicionar o nick (grafia exata do jogo) a `NOMES_VALIDOS`;
+3. adicionar alias em `ALIASES_MEMBROS` quando o nick tiver caracteres que o Tesseract não lê (kana, kanji);
+4. executar o OCR da próxima raid: o terminal informa `NOVO: ...` quando reconhece o membro;
 5. não inventar histórico;
 6. testar Hall, Buscar e Registro.
 
 ### Remover membro atual
 
 1. confirmar a saída;
-2. remover de `NOMES_VALIDOS`;
+2. remover de `NOMES_VALIDOS` (o terminal informa `SAIU: ...` ao comparar com a raid anterior);
 3. não apagar histórico antigo manualmente;
 4. promover a próxima raid;
 5. confirmar ausência nas áreas atuais.
@@ -52,19 +52,10 @@ cd ocr/guild-rank-ocr
 python -m src.main --raid 134 --ended-at AAAA-MM-DD --source official
 cd ../..
 
-python tools/promote_raid_history.py \
-  --new-current ocr/guild-rank-ocr/output/json/raid_134.json \
-  --history web/data/raids/raid_history.json \
-  --published-current web/data/raids/raid_atual.json \
-  --published-previous web/data/raids/raid_anterior.json \
-  --report ocr/guild-rank-ocr/output/json/raid_134_relatorio.json
-
-python tools/validate_raid_history.py \
-  --history web/data/raids/raid_history.json \
-  --current web/data/raids/raid_atual.json
+python tools/promover_raid.py --raid 134
 ```
 
-Antes de promover, confira o CSV bruto, o revisado e o relatório. Não use `--force` para ocultar uma execução anterior e não copie correções de outra raid.
+Antes de promover, confira o CSV bruto, o revisado e o relatório. `promover_raid.py --simular` ensaia a promoção sem gravar nada. Não use `--force` para ocultar uma execução anterior e não copie correções de outra raid.
 
 ### Cabeçalho ou rodapé
 
