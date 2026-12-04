@@ -845,7 +845,7 @@ Se git diff --cached --check não mostrar erros, faça o commit.
 
 Exemplo:
 
-git commit -m "Promovendo Raid 143 e atualizando o Portal Avalon"
+git commit -m "Promovendo Raid 145 atualizando o Portal Avalon"
 
 Confirme:
 
