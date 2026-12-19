@@ -37,9 +37,9 @@ MAXIMO_IMAGENS = 5
 # um alias em ALIASES_MEMBROS (ex.: "爱ZERO", lido como "ZERO") ou de um modelo
 # visual em MODELOS_NOMES. O número de nomes não pode passar de CAPACIDADE_GUILDA.
 #
-# Elenco atual: Raid 145 (30 membros). Mudanças desde a Raid 143:
-#   saíram:  Snowers (144), MJ馬McQueen (145)   |   DuckDolnad (entrou e saiu)
-#   entraram: KAELINA (144), Adotadoss, Dark123, icaro, 爱ZERO (145)
+# Elenco atual: Raid 146 (29 membros). Mudanças recentes:
+#   Raid 145: saíram MJ馬McQueen e DuckDolnad; entraram Adotadoss, Dark123, icaro e 爱ZERO
+#   Raid 146: saiu pato_loko (sem nicks novos)
 NOMES_VALIDOS = [
     "Cley",
     "Hela",
@@ -65,7 +65,6 @@ NOMES_VALIDOS = [
     "utiago",
     "Carlinhozz",
     "tang",
-    "pato_loko",
     "KAELINA",
     "Adotadoss",
     "Dark123",

@@ -2,6 +2,12 @@
 
 O histórico detalhado permanece no Git. Este arquivo registra apenas as mudanças relevantes para compreensão e manutenção do estado atual.
 
+## OCR — Raid 146 (encerrada em 16/12/2026)
+
+- Raid 146 processada: 29 posições no ranking (a `kia` aparece nos prints 4 e 5 e conta uma vez), dano total 134.274.179.564, sem nicks novos;
+- `pato_loko` saiu da guilda (confirmado): removido de `NOMES_VALIDOS`, elenco da Raid 146 com 29 membros e o terminal reconhece `[SAIU] pato_loko`;
+- fixture, gabarito e teste da Raid 146 adicionados à suíte (ranking de 29 posições, linha repetida entre prints e os dois cenários do `pato_loko`).
+
 ## OCR — Elenco por `NOMES_VALIDOS`, comando único de promoção e limpeza (Raid 145)
 
 - **`NOMES_VALIDOS` volta a ser a única fonte da verdade do elenco:** o líder escreve quem está na guilda na raid; o código compara com a raid anterior e informa no terminal `[SAIU]`, `[NOVO]`, `[RETORNOU]` e `[AUSENTE]`. A identificação automática de membro novo/saída foi removida (consenso de leituras, `--manter-ausente`, `ELENCO_MANUAL_POR_RAID`, `MEMBROS_SEMPRE_NO_ELENCO`, sugestão de troca de nick);

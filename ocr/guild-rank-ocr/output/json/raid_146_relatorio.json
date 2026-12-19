@@ -1,0 +1,47 @@
+{
+  "raidNumber": 146,
+  "endedAt": "2026-12-16",
+  "source": "official",
+  "status": "validada",
+  "promovida": true,
+  "imagens": [
+    "Img1.jpg",
+    "Img2.jpg",
+    "Img3.jpg",
+    "Img4.jpg",
+    "img5.jpg"
+  ],
+  "linhasProcessadas": 30,
+  "participantes": 29,
+  "ausentes": 0,
+  "danoTotal": 134274179564,
+  "registrosCorrigidos": 0,
+  "registrosPendentes": 0,
+  "duplicadosDetectados": 1,
+  "elenco": {
+    "raidAnterior": 145,
+    "fonteElenco": "historico",
+    "contagens": {
+      "atuais": 29,
+      "permanecem": 29,
+      "saidos": 1,
+      "novos": 0,
+      "retornantes": 0,
+      "ausentes": 0
+    },
+    "saidos": [
+      "pato_loko"
+    ],
+    "novos": [],
+    "retornantes": [],
+    "ausentes": [],
+    "avisos": [
+      "SAIU: pato_loko estava na Raid 145 e não está mais em NOMES_VALIDOS (última participação: 15/21, Raid 145)."
+    ]
+  },
+  "erros": [],
+  "correcoesAplicadas": [],
+  "promovidaEm": "2026-12-19T19:02:18Z",
+  "raidAnterior": 145,
+  "historicoArmazenado": 4
+}

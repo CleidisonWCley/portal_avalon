@@ -163,9 +163,9 @@ def test_ocr_and_history() -> None:
         print(f"SKIP: CSV intermediário da raid {raid_number} não presente — ignorado, JSON final é a fonte de verdade")
 
     # Regras genéricas do name_matcher: independem de qual raid é a atual.
-    check(corrigir_nome("wa")[0] == "Lux", "alias curto exato continua suportado")
-    check(corrigir_nome("Wagnero")[0] == "Wagnero", "nome longo não é contaminado por alias curto")
-    check(corrigir_nome("Waonero mm")[0] != "Lux", "ruído longo não é convertido para Lux")
+    check(corrigir_nome("wa", _elenco_referencia())[0] == "Lux", "alias curto exato continua suportado")
+    check(corrigir_nome("Wagnero", _elenco_referencia())[0] == "Wagnero", "nome longo não é contaminado por alias curto")
+    check(corrigir_nome("Waonero mm", _elenco_referencia())[0] != "Lux", "ruído longo não é convertido para Lux")
     check(linhas_da_pagina(5) == 2, "quinta imagem processa somente as posições 29 e 30")
 
     # correcoes_da_raid deve isolar cada raid das demais — validamos o
@@ -200,9 +200,9 @@ def test_ocr_alignment_and_raid_143_fixture() -> None:
     check(not conflicts, f"aliases não conflitam entre membros {conflicts or ''}")
     invalid = [v for v in ocr_config.CORRECOES_OCR_NOMES.values() if v != v.strip()]
     check(not invalid, "correções de nome não têm espaços sobrando")
-    check(corrigir_nome("pato loko")[0] == "pato_loko", "pato_loko é reconhecido")
-    check(corrigir_nome("PPeSH")[0] == "PeSH", "PeSH tolera ruído de borda")
-    check(corrigir_nome("| Gashak")[0] == "Gashak", "caractere solto na borda é descartado")
+    check(corrigir_nome("pato loko", _elenco_referencia())[0] == "pato_loko", "pato_loko é reconhecido")
+    check(corrigir_nome("PPeSH", _elenco_referencia())[0] == "PeSH", "PeSH tolera ruído de borda")
+    check(corrigir_nome("| Gashak", _elenco_referencia())[0] == "Gashak", "caractere solto na borda é descartado")
 
     # Ordem do ranking: o dano nunca aumenta; linhas repetidas entre prints são ignoradas.
     base = [
@@ -265,6 +265,12 @@ def test_ocr_alignment_and_raid_143_fixture() -> None:
     check(not verificar_ordem_ranking(raw_rows), "OCR da Raid 143 respeita a ordem do ranking")
     unique = {row["nome"]: int(row["dano"]) for row in raw_rows}
     check(len(unique) == 27 and sum(unique.values()) == gabarito["dano_total"], "27 membros e dano total fiel ao gabarito")
+
+
+def _elenco_referencia() -> list[str]:
+    """Elenco fixo (gabarito da Raid 145) para testar o matcher sem depender do NOMES_VALIDOS atual."""
+    gabarito = load_json(OCR_ROOT / "tests/fixtures/raid_145/gabarito.json")
+    return [linha["nome"] for linha in gabarito["linhas"]]
 
 
 def _linhas_ocr(fixture: Path, numeros: range, linhas_por_print: int, resolver) -> list[dict]:
@@ -455,6 +461,59 @@ def test_ocr_raid_145_fixture() -> None:
     check(any("Dark123" in e and "fora de NOMES_VALIDOS" in e for e in erro_dark.erros), "novo esquecido (Dark123) vira erro explicado")
     sem_dennis = analisar_elenco([r for r in rows if r.get("nome") != "Dennis"], contexto)
     check(sem_dennis.elenco["ausentes"] == ["Dennis"] and "Dennis" in sem_dennis.roster, "quem está em NOMES_VALIDOS e some do ranking entra como ausente")
+
+
+def test_ocr_raid_146_fixture() -> None:
+    section("OCR: Raid 146 (celular) - ranking de 29 posições, linha repetida entre prints e membro ausente")
+
+    sys.path.insert(0, str(OCR_ROOT))
+    from src.utils.elenco import analisar_elenco, construir_contexto  # noqa: E402
+
+    fixture = OCR_ROOT / "tests/fixtures/raid_146"
+    gabarito = load_json(fixture / "gabarito.json")
+    nomes = list(dict.fromkeys(l["nome"] for l in gabarito["linhas"]))
+    check(len(gabarito["linhas"]) == 30 and len(nomes) == gabarito["participantes"] == 29, "gabarito da Raid 146: 30 linhas lidas, 29 posições distintas")
+    unicos = {l["nome"]: l["dano"] for l in gabarito["linhas"]}
+    check(sum(unicos.values()) == gabarito["dano_total"], "gabarito da Raid 146: soma dos danos fecha com o total")
+    danos = [l["dano"] for l in gabarito["linhas"]]
+    check(danos == sorted(danos, reverse=True), "gabarito da Raid 146: ranking em ordem não crescente de dano")
+
+    import cv2  # noqa: E402
+    from src.ocr import extractor  # noqa: E402
+
+    for number in range(1, 6):
+        image = cv2.imread(str(fixture / f"img{number}.jpg"))
+        anchors = extractor.detectar_ancoras_linhas(image, "celular")
+        check(len(anchors) == 6, f"Raid 146 img{number}: 6 linhas detectadas (cartão rosa fixo ignorado)")
+
+    try:
+        import pytesseract  # noqa: E402
+
+        pytesseract.get_tesseract_version()
+    except Exception as error:
+        print(f"SKIP | OCR da Raid 146 não executado (Tesseract indisponível: {error})")
+        return
+
+    dirs = {"dir_json": OCR_ROOT / "output/json", "dir_web": WEB / "data/raids"}
+    contexto = construir_contexto(146, nomes_validos=nomes, **dirs)
+    check(contexto.raid_anterior == 145, "elenco anterior da Raid 146 vem da Raid 145")
+    rows = _linhas_ocr(fixture, range(1, 6), 6, contexto.resolver_nome)
+    check(len(rows) == 30, "OCR produziu 30 linhas na Raid 146")
+
+    analise = analisar_elenco(rows, contexto)
+    divergencias = _divergencias(analise.registros, gabarito)
+    check(not divergencias, "Raid 146: nome, frequência e dano batem com o gabarito nas 30 linhas" if not divergencias else "divergências:\n" + "\n".join(divergencias))
+    check(len([r for r in analise.registros if r.get("nome") == "kia"]) == 2 and len(analise.roster) == 29,
+          "kia lida em dois prints conta uma só vez no elenco (29 membros)")
+    check(not analise.erros and not analise.elenco["novos"] and not analise.elenco["retornantes"], "Raid 146: sem erros, sem novos e sem retornantes")
+
+    # O ranking não traz o pato_loko: o resultado depende de NOMES_VALIDOS, não de adivinhação.
+    check([i["nome"] for i in analise.elenco["saidos"]] == ["pato_loko"], "fora de NOMES_VALIDOS: pato_loko é reconhecido como saída")
+    com_pato = construir_contexto(146, nomes_validos=nomes + ["pato_loko"], **dirs)
+    analise_com = analisar_elenco(rows, com_pato)
+    check(analise_com.elenco["ausentes"] == ["pato_loko"] and len(analise_com.roster) == 30 and not analise_com.erros,
+          "em NOMES_VALIDOS: pato_loko entra como ausente (0/21) e o elenco tem 30 membros")
+    check(any(a.startswith("AUSENTE: pato_loko") for a in analise_com.avisos), "terminal avisa que pato_loko está na lista e fora do ranking")
 
 
 def test_promover_raid_command() -> None:
@@ -832,6 +891,7 @@ def main() -> None:
     test_ocr_elenco_por_nomes_validos_and_raid_144_fixture()
     test_ocr_correcoes_manuais()
     test_ocr_raid_145_fixture()
+    test_ocr_raid_146_fixture()
     test_promover_raid_command()
     test_raid_cleanup()
     test_registro_evolution()

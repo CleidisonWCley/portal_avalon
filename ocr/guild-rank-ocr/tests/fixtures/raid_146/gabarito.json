@@ -1,0 +1,231 @@
+{
+  "raid": 146,
+  "perfil": "celular 2340x1080",
+  "origem": "transcrito visualmente dos 5 prints (29 posições; a kia aparece nos prints 4 e 5) e conferido com o OCR",
+  "participantes": 29,
+  "linhas_total": 30,
+  "dano_total": 134274179564,
+  "linhas": [
+    {
+      "imagem": "img1.jpg",
+      "linha": 1,
+      "nome": "icaro",
+      "frequencia": "21/21",
+      "dano": 7858092791
+    },
+    {
+      "imagem": "img1.jpg",
+      "linha": 2,
+      "nome": "Hela",
+      "frequencia": "21/21",
+      "dano": 7578763797
+    },
+    {
+      "imagem": "img1.jpg",
+      "linha": 3,
+      "nome": "Cley",
+      "frequencia": "21/21",
+      "dano": 7402320979
+    },
+    {
+      "imagem": "img1.jpg",
+      "linha": 4,
+      "nome": "Krelian",
+      "frequencia": "21/21",
+      "dano": 7282568975
+    },
+    {
+      "imagem": "img1.jpg",
+      "linha": 5,
+      "nome": "Adotadoss",
+      "frequencia": "21/21",
+      "dano": 6968062235
+    },
+    {
+      "imagem": "img1.jpg",
+      "linha": 6,
+      "nome": "Dennis",
+      "frequencia": "21/21",
+      "dano": 6807227910
+    },
+    {
+      "imagem": "img2.jpg",
+      "linha": 1,
+      "nome": "Leon",
+      "frequencia": "21/21",
+      "dano": 6601068048
+    },
+    {
+      "imagem": "img2.jpg",
+      "linha": 2,
+      "nome": "Kanao",
+      "frequencia": "21/21",
+      "dano": 6096625753
+    },
+    {
+      "imagem": "img2.jpg",
+      "linha": 3,
+      "nome": "ヴァルディネイ",
+      "frequencia": "18/21",
+      "dano": 6001611583
+    },
+    {
+      "imagem": "img2.jpg",
+      "linha": 4,
+      "nome": "Gashak",
+      "frequencia": "18/21",
+      "dano": 5872517349
+    },
+    {
+      "imagem": "img2.jpg",
+      "linha": 5,
+      "nome": "Lux",
+      "frequencia": "18/21",
+      "dano": 5727295554
+    },
+    {
+      "imagem": "img2.jpg",
+      "linha": 6,
+      "nome": "Sr_Mendes",
+      "frequencia": "18/21",
+      "dano": 5679224152
+    },
+    {
+      "imagem": "img3.jpg",
+      "linha": 1,
+      "nome": "爱ZERO",
+      "frequencia": "21/21",
+      "dano": 5558821959
+    },
+    {
+      "imagem": "img3.jpg",
+      "linha": 2,
+      "nome": "KAELINA",
+      "frequencia": "21/21",
+      "dano": 5536589837
+    },
+    {
+      "imagem": "img3.jpg",
+      "linha": 3,
+      "nome": "Aurora",
+      "frequencia": "19/21",
+      "dano": 5274938817
+    },
+    {
+      "imagem": "img3.jpg",
+      "linha": 4,
+      "nome": "Capibara",
+      "frequencia": "15/21",
+      "dano": 4584849293
+    },
+    {
+      "imagem": "img3.jpg",
+      "linha": 5,
+      "nome": "Ino",
+      "frequencia": "18/21",
+      "dano": 4221789811
+    },
+    {
+      "imagem": "img3.jpg",
+      "linha": 6,
+      "nome": "カミナリ",
+      "frequencia": "21/21",
+      "dano": 4071207893
+    },
+    {
+      "imagem": "img4.jpg",
+      "linha": 1,
+      "nome": "Dark123",
+      "frequencia": "21/21",
+      "dano": 3982841554
+    },
+    {
+      "imagem": "img4.jpg",
+      "linha": 2,
+      "nome": "Ramigam",
+      "frequencia": "15/21",
+      "dano": 3930537981
+    },
+    {
+      "imagem": "img4.jpg",
+      "linha": 3,
+      "nome": "Ger",
+      "frequencia": "12/21",
+      "dano": 3404081542
+    },
+    {
+      "imagem": "img4.jpg",
+      "linha": 4,
+      "nome": "tang",
+      "frequencia": "15/21",
+      "dano": 3325335509
+    },
+    {
+      "imagem": "img4.jpg",
+      "linha": 5,
+      "nome": "Cosmos",
+      "frequencia": "15/21",
+      "dano": 3138648695
+    },
+    {
+      "imagem": "img4.jpg",
+      "linha": 6,
+      "nome": "kia",
+      "frequencia": "21/21",
+      "dano": 3137901532
+    },
+    {
+      "imagem": "img5.jpg",
+      "linha": 1,
+      "nome": "kia",
+      "frequencia": "21/21",
+      "dano": 3137901532
+    },
+    {
+      "imagem": "img5.jpg",
+      "linha": 2,
+      "nome": "math",
+      "frequencia": "6/21",
+      "dano": 1313029098
+    },
+    {
+      "imagem": "img5.jpg",
+      "linha": 3,
+      "nome": "PeSH",
+      "frequencia": "9/21",
+      "dano": 1016928253
+    },
+    {
+      "imagem": "img5.jpg",
+      "linha": 4,
+      "nome": "SirAudino",
+      "frequencia": "3/21",
+      "dano": 867358033
+    },
+    {
+      "imagem": "img5.jpg",
+      "linha": 5,
+      "nome": "utiago",
+      "frequencia": "3/21",
+      "dano": 569537120
+    },
+    {
+      "imagem": "img5.jpg",
+      "linha": 6,
+      "nome": "Carlinhozz",
+      "frequencia": "3/21",
+      "dano": 464403511
+    }
+  ],
+  "observacao": "O ranking termina na posição 29. pato_loko (elenco da Raid 145) saiu da guilda (confirmado pelo líder): elenco da Raid 146 com 29 membros.",
+  "elenco_esperado": {
+    "saidos_sem_pato_loko_no_elenco": [
+      "pato_loko"
+    ],
+    "ausentes_com_pato_loko_no_elenco": [
+      "pato_loko"
+    ],
+    "novos": [],
+    "retornantes": []
+  }
+}
